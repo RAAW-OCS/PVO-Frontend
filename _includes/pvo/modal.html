@@ -1,11 +1,22 @@
 {%- comment -%}
   Pop-up for event details and photos/videos: the OCS modal (calendar.scss: .modal, .modal-content, .close).
   Opened and closed by assets/js/pvo/modal.js. The Tailwind z-index puts it above the OCS top bar
-  (.site-header uses z-index 999999999, the OCS modal 9999).
+  (.site-header uses z-index 999999999, the OCS modal 9999). It opens near the top of the screen and
+  grows down from there (the OCS scaleIn animation from elements/dropdown).
+  OCS styles every button in .modal-content as a full-width text button, so the round close button
+  gets its OCS icon-button size back with Tailwind.
 {%- endcomment -%}
-<div class="modal z-[1000000000]" role="dialog" aria-modal="true" aria-labelledby="pvo-modal-title" data-modal>
-  <div class="modal-content">
-    <button type="button" class="close" aria-label="Close" data-modal-close>&times;</button>
+<div class="modal z-[1000000000] !pt-3 sm:!pt-6" role="dialog" aria-modal="true" aria-labelledby="pvo-modal-title" data-modal>
+  <div class="modal-content !mt-0 !max-w-2xl origin-top animate-[scaleIn_0.2s_ease-out] motion-reduce:animate-none">
+    <button type="button" class="close !w-[38px] !h-[38px] !p-0 !rounded-full inline-flex items-center justify-center" aria-label="Close" data-modal-close>
+      {%- include aesthetihawk/icon.html name="close" class="w-5 h-5" -%}
+    </button>
     <div class="px-4 sm:px-0" data-modal-body></div>
   </div>
 </div>
+
+{%- comment -%} OCS line icons for the event scripts (assets/js/pvo/calendar.js icon()). {%- endcomment -%}
+{%- assign pvo_icons = "clock,pin,calendar,external" | split: "," %}
+<template data-pvo-icons>
+  {%- for icon_name in pvo_icons %}<span data-icon="{{ icon_name }}">{% include aesthetihawk/icon.html name=icon_name %}</span>{% endfor -%}
+</template>

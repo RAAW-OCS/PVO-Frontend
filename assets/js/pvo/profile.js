@@ -1,6 +1,6 @@
 // Profile page: account summary, the veteran profile (main survey), and the volunteer
 // survey at the bottom. Each form saves only its own fields.
-import { MEMBER_TYPES, apiFetch, getSession, messageFrom, roleLabel } from './api.js';
+import { MEMBER_TYPES, apiFetch, getSession, initials, messageFrom, roleLabel } from './api.js';
 import { setStatus, startGuest, whileBusy } from './auth.js';
 import { refreshSession } from './site.js';
 
@@ -18,10 +18,6 @@ const els = {
   forms: [...document.querySelectorAll('[data-survey-form]')],
   bioCount: document.querySelector('[data-bio-count]'),
 };
-
-function initials(name) {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('') || '?';
-}
 
 function showSaved(survey) {
   const date = survey.updated_at ? new Date(survey.updated_at) : null;

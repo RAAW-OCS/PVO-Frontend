@@ -15,7 +15,7 @@
 
 const BLOCKS = 'h1, h2, h3, h4, p, li, dt, dd, th, td, figcaption, blockquote, legend, label.switch';
 // The FullCalendar grid is left out (read cell by cell it is just dates); the next-event card and
-// the 'Coming up' list say the same thing in sentences.
+// the calendar's List view say the same thing in sentences.
 const SKIP = '[hidden], [aria-hidden="true"], .sr-only, nav, dialog:not([open]), .modal, .fc, [data-a11y-panel], [data-reader], [data-chat]';
 const OUTSIDE = '[data-a11y-panel], [data-reader], [data-chat]';
 const MAX_CHUNK = 200;           // characters per utterance

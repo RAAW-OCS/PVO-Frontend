@@ -103,6 +103,11 @@ export const ASSIGNABLE_ROLES = ['User', 'Veteran', 'Family', 'Volunteer', 'Orga
 /** Roles that can post, edit, and delete calendar events. */
 const EVENT_ROLES = ['Admin', 'Organizer'];
 
+/** Up to two initials for a name, for the round avatar ("Thomas Edison" -> "TE"). */
+export function initials(name) {
+  return String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('') || '?';
+}
+
 export function roleLabel(role) {
   return ROLE_LABELS[role] || 'Member';
 }

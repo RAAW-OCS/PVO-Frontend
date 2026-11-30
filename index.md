@@ -104,12 +104,23 @@ pvo_script: /assets/js/pvo/home.js
   </ul>
 </section>
 
-<section id="calendar" class="mt-12 scroll-mt-20" aria-labelledby="pvo-calendar-title">
+{%- comment -%}
+  OCS calendar.scss clips #calendar, and FullCalendar clips its grid, which would cut off the hover
+  cards near the edges, so both are left unclipped here (Tailwind !overflow-visible).
+  The OCS site styles give every table a 30px bottom margin; FullCalendar builds its grid from nested
+  tables, which left blank bands under the day names and the last week, so those margins are removed.
+  Below 800px the site styles also turn every table into a block, which collapsed the month grid to
+  nothing on phones, so the calendar's tables stay tables.
+  FullCalendar's List view lights the row under the pointer near-white, under light text; it uses the
+  OCS theme shade (--bg-2) instead.
+  On phones the toolbar wraps, with the title on a line of its own above the arrows and the views.
+{%- endcomment -%}
+<section id="calendar" class="mt-12 scroll-mt-20 !overflow-visible" aria-labelledby="pvo-calendar-title">
   <p class="text-xs font-bold uppercase tracking-wider text-neutral-400 m-0">Calendar</p>
   <h2 id="pvo-calendar-title" class="text-2xl font-bold mt-1 mb-2">Events &amp; gatherings</h2>
-  <p class="text-neutral-400 mb-4">Workdays, fundraisers, meetings, and get-togethers. Choose an event for details, or switch to <strong>Coming up</strong> for a list.</p>
+  <p class="text-neutral-400 mb-4">Workdays, fundraisers, meetings, and get-togethers. Point at an event to see its details and select it to open it, or switch to <strong>Cards</strong> or <strong>List</strong> to see what is coming up.</p>
   <div class="p-2 sm:p-4 rounded-lg bg-neutral-800 border border-neutral-700">
-    <div data-pvo-calendar></div>
+    <div class="[&_.fc-scroller-harness]:!overflow-visible [&_table]:!m-0 [&_table]:!table [&_.fc-list-event:hover_td]:!bg-[var(--bg-2)] max-sm:[&_.fc-header-toolbar]:flex-wrap max-sm:[&_.fc-header-toolbar]:gap-2 max-sm:[&_.fc-toolbar-chunk:nth-child(2)]:order-first max-sm:[&_.fc-toolbar-chunk:nth-child(2)]:w-full max-sm:[&_.fc-toolbar-title]:!text-xl" data-pvo-calendar></div>
     <div role="status" aria-live="polite" data-calendar-status></div>
   </div>
 </section>

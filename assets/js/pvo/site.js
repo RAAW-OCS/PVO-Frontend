@@ -1,7 +1,7 @@
 // Runs on every PVO page: login state, log out, the accessibility toolbar, and the assistant.
 // The page layout, sidebar menu and accessibility preferences come from OCS
 // (_layouts/aesthetihawk.html and assets/js/user-preferences.js).
-import { baseurl, canManageEvents, getSession, isAdmin, isGuest, roleLabel, signOut } from './api.js';
+import { baseurl, canManageEvents, getSession, initials, isAdmin, isGuest, roleLabel, signOut } from './api.js';
 import { initA11y } from './a11y.js';
 import { initChat } from './chat.js';
 
@@ -9,7 +9,8 @@ import { initChat } from './chat.js';
  * Show or hide elements by their data-show attribute:
  * signed-in, signed-out, admin, not-admin (everyone except admins), non-admin (signed in, not admin),
  * staff (administrators and event organizers, who can open Admin Tools), not-staff,
- * guest, member (signed in, not a guest). Also fills in [data-pvo-name] and [data-pvo-role].
+ * guest, member (signed in, not a guest). Also fills in [data-pvo-name], [data-pvo-initials],
+ * [data-pvo-role] ("administrator", inside a sentence) and [data-pvo-role-label] ("Administrator").
  */
 export function applySession(session, root = document) {
   const signedIn = session.state === 'signed-in';
@@ -30,8 +31,14 @@ export function applySession(session, root = document) {
   root.querySelectorAll('[data-pvo-name]').forEach((element) => {
     element.textContent = signedIn ? session.user.name : '';
   });
+  root.querySelectorAll('[data-pvo-initials]').forEach((element) => {
+    element.textContent = signedIn ? initials(session.user.name) : '';
+  });
   root.querySelectorAll('[data-pvo-role]').forEach((element) => {
     element.textContent = signedIn ? roleLabel(session.user.role).toLowerCase() : '';
+  });
+  root.querySelectorAll('[data-pvo-role-label]').forEach((element) => {
+    element.textContent = signedIn ? roleLabel(session.user.role) : '';
   });
 }
 
@@ -46,7 +53,7 @@ function initLogOut() {
   document.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-pvo-signout]');
     if (!button) return;
-    const label = button.textContent;
+    const label = button.innerHTML; // may hold an icon
     button.disabled = true;
     button.textContent = 'Logging out…';
     const result = await signOut();
@@ -55,12 +62,48 @@ function initLogOut() {
       return;
     }
     button.disabled = false;
-    button.textContent = label;
+    button.innerHTML = label;
     window.alert(result.message);
   });
 }
 
+/**
+ * OCS drop-downs ([data-menu]: .dropdown with a .dropdown-content panel). OCS opens them on hover;
+ * this adds click, touch and keyboard: the button toggles the panel, and Escape or a click
+ * elsewhere closes it. The open state is the data-open attribute, which Tailwind group-data-[open]
+ * classes in the markup turn into "shown".
+ */
+function initMenus() {
+  const menus = () => [...document.querySelectorAll('[data-menu]')];
+  const isOpen = (menu) => menu.hasAttribute('data-open');
+  const setOpen = (menu, open) => {
+    menu.toggleAttribute('data-open', open);
+    menu.querySelector('[data-menu-button]')?.setAttribute('aria-expanded', String(open));
+  };
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-menu-button]');
+    menus().forEach((menu) => {
+      if (button && menu.contains(button)) setOpen(menu, !isOpen(menu));
+      else if (!menu.contains(event.target)) setOpen(menu, false);
+    });
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    menus().filter(isOpen).forEach((menu) => {
+      setOpen(menu, false);
+      menu.querySelector('[data-menu-button]')?.focus();
+    });
+  });
+  // keyboard: leaving the menu with Tab closes it
+  document.addEventListener('focusin', (event) => {
+    menus().forEach((menu) => {
+      if (isOpen(menu) && !menu.contains(event.target)) setOpen(menu, false);
+    });
+  });
+}
+
 initLogOut();
+initMenus();
 initA11y();
 initChat();
 getSession().then((session) => applySession(session));

@@ -1,14 +1,47 @@
 {%- comment -%}
   Right-hand side of the OCS top bar on PVO pages (passed to _includes/aesthetihawk/header.html).
-  Sign-in state is filled in by assets/js/pvo/site.js: elements with data-show are shown or hidden
-  with the `hidden` attribute, so responsive Tailwind display classes go on the element inside.
+  Two things only: Accessibility, and the account. Signed out, the account is the Member Login link;
+  signed in, it is an OCS drop-down (elements/dropdown: .dropdown / .dropdown-content, opened on
+  hover as on OCS pages, and by click or keyboard through assets/js/pvo/site.js) with the profile,
+  survey, admin tools and log out.
+  Sign-in state is filled in by site.js: elements with data-show are shown or hidden with the
+  `hidden` attribute, so responsive Tailwind display classes go on the element inside.
 {%- endcomment -%}
 <button type="button" class="small primary inline-flex items-center gap-1" aria-controls="pvo-a11y" aria-expanded="false" data-a11y-open
         title="Text size, colours, read aloud and reading aids">
   {%- include aesthetihawk/icon.html name="access" class="w-4 h-4" -%}<span class="sr-only sm:not-sr-only">Accessibility</span>
 </button>
-<span data-show="signed-out"><a class="small filledTinted primary inline-flex items-center whitespace-nowrap" href="{{ '/member-login/' | relative_url }}">Member Login</a></span>
-<span data-show="signed-in" hidden><a class="hidden lg:inline text-sm" href="{{ '/member-profile/' | relative_url }}">Welcome, <span data-pvo-name>member</span></a></span>
-<span data-show="staff" hidden><a class="small primary hidden sm:inline-flex items-center" href="{{ '/admin/' | relative_url }}">Admin</a></span>
-<span data-show="signed-in" hidden><button type="button" class="small primary hidden sm:inline-flex items-center" data-pvo-signout>Log out</button></span>
-<a class="small primary hidden xl:inline-flex items-center" href="{{ '/prescreener' | relative_url }}">Request assistance</a>
+<span data-show="signed-out"><a class="small filledTinted primary inline-flex items-center gap-1 whitespace-nowrap" href="{{ '/member-login/' | relative_url }}">{%- include aesthetihawk/icon.html name="login" class="w-4 h-4" -%}Member Login</a></span>
+<span data-show="signed-in" hidden>
+  {%- comment -%}
+    pb-2/-mb-2 stretch the hover area down to the panel, so the pointer can move onto it without the
+    OCS :hover rule closing it. The panel is placed under the button (OCS gives it position: fixed),
+    and solid, because the top bar's own backdrop blur keeps a glass panel from blurring the page.
+    Its colour is the OCS theme panel colour (--panel), so it follows the chosen theme.
+  {%- endcomment -%}
+  <div class="dropdown group pb-2 -mb-2 leading-normal" data-menu>
+    <button type="button" class="small primary inline-flex items-center gap-2" aria-expanded="false" aria-controls="pvo-account-menu" data-menu-button>
+      <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold" aria-hidden="true" data-pvo-initials></span>
+      <span class="hidden sm:inline max-w-[14rem] truncate" data-pvo-name>member</span>
+      <span class="sr-only sm:hidden">Your account</span>
+      {%- include aesthetihawk/icon.html name="chevron-down" class="w-4 h-4 transition-transform group-data-[open]:rotate-180" -%}
+    </button>
+    <div id="pvo-account-menu" class="dropdown-content !absolute right-0 top-full !mt-0 w-72 max-w-[calc(100vw-2rem)] !bg-[var(--panel)] border border-neutral-700 group-data-[open]:!block motion-reduce:!animate-none" data-menu-panel>
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-neutral-700">
+        <span class="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-full bg-indigo-600 text-white font-bold" aria-hidden="true" data-pvo-initials></span>
+        <span class="min-w-0">
+          <span class="block font-bold truncate" data-pvo-name>member</span>
+          <span class="block text-sm text-neutral-400" data-pvo-role-label>Member</span>
+        </span>
+      </div>
+      <ul class="list-none m-0 p-0 py-1">
+        <li class="m-0"><a class="!mt-0 !text-base !flex items-center gap-3 after:!bg-white/10" href="{{ '/member-profile/' | relative_url }}">{%- include aesthetihawk/icon.html name="user" class="w-5 h-5" -%}My profile</a></li>
+        <li class="m-0"><a class="!mt-0 !text-base !flex items-center gap-3 after:!bg-white/10" href="{{ '/member-profile/' | relative_url }}#survey">{%- include aesthetihawk/icon.html name="clipboard" class="w-5 h-5" -%}Member survey</a></li>
+        <li class="m-0" data-show="staff" hidden><a class="!mt-0 !text-base !flex items-center gap-3 after:!bg-white/10" href="{{ '/admin/' | relative_url }}">{%- include aesthetihawk/icon.html name="key" class="w-5 h-5" -%}Admin tools</a></li>
+      </ul>
+      <div class="px-4 py-3 border-t border-neutral-700">
+        <button type="button" class="small secondary w-full inline-flex items-center justify-center gap-2" data-pvo-signout>{%- include aesthetihawk/icon.html name="logout" class="w-4 h-4" -%}Log out</button>
+      </div>
+    </div>
+  </div>
+</span>

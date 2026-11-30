@@ -1,7 +1,8 @@
 {%- comment -%}
   Member login + survey bar at the top of the homepage (OCS card panel, OCS buttons and inputs).
   Signed out: quick login form, create account, continue as guest, and the survey.
-  Signed in: welcome message with profile, survey, admin (staff only), and log out.
+  Signed in: a short welcome and the survey. Profile, admin tools and log out are in the account
+  drop-down in the top bar (_includes/pvo/header-links.html), so they are not repeated here.
   Elements with data-show are shown/hidden by assets/js/pvo/site.js.
 {%- endcomment -%}
 <section class="p-4 rounded-lg bg-neutral-800 border border-neutral-700" aria-label="Member login and survey">
@@ -32,17 +33,15 @@
   </div>
 
   <div data-show="signed-in" hidden>
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <div>
-        <h2 class="text-lg font-bold m-0" tabindex="-1" data-welcome-title>Welcome back, <span data-pvo-name>member</span></h2>
-        <p class="m-0 text-sm">Signed in as <span data-pvo-role>member</span>. Your PVO member tools are ready.</p>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-indigo-600 text-white font-bold" aria-hidden="true" data-pvo-initials></span>
+        <div class="min-w-0">
+          <h2 class="text-lg font-bold m-0" tabindex="-1" data-welcome-title>Welcome back, <span data-pvo-name>member</span></h2>
+          <p class="m-0 text-sm text-neutral-400">Signed in as <span data-pvo-role>member</span>. Your profile, survey and log out are under your name at the top.</p>
+        </div>
       </div>
-      <div class="flex flex-wrap gap-2" data-member-actions>
-        <a class="medium primary inline-flex items-center" href="{{ '/member-profile/' | relative_url }}">My Profile</a>
-        <a class="medium filledTinted primary inline-flex items-center" href="{{ '/member-profile/' | relative_url }}#survey">Member Survey</a>
-        <span data-show="staff" hidden><a class="medium primary inline-flex items-center" href="{{ '/admin/' | relative_url }}">Admin Tools</a></span>
-        <button class="medium secondary" type="button" data-pvo-signout>Log out</button>
-      </div>
+      <a class="medium filledTinted primary shrink-0 inline-flex items-center justify-center gap-2" href="{{ '/member-profile/' | relative_url }}#survey">{%- include aesthetihawk/icon.html name="clipboard" class="w-4 h-4" -%}Member survey</a>
     </div>
   </div>
 

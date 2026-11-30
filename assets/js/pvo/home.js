@@ -1,7 +1,7 @@
 // Homepage: member login bar, "next event" card, recent photos, and the community calendar.
-import { escapeHtml, formatLongDate, formatTimeRange, loadEvents } from './api.js';
+import { escapeHtml, formatLongDate, formatTimeRange, loadEvents, mediaInfo } from './api.js';
 import { enableWhenReady, logIn, setStatus, startGuest, whileBusy } from './auth.js';
-import { initCalendar, openEvent } from './calendar.js';
+import { dateTile, icon, initCalendar, openEvent, relativeDay } from './calendar.js';
 import { renderRecaps } from './gallery.js';
 import { initModal } from './modal.js';
 import { refreshSession } from './site.js';
@@ -58,11 +58,18 @@ function renderNextEvent(slot, events, ok) {
     slot.innerHTML = '<p class="m-0">Nothing is scheduled yet. New workdays, fundraisers, and get-togethers are posted here first.</p>';
     return;
   }
+  const media = mediaInfo(next.image_url);
+  const soon = next.start <= now ? 'Happening now' : relativeDay(next.start, now);
   slot.innerHTML = `
-    <button type="button" class="w-full text-left" data-next-id="${next.id}">
-      <span class="block text-lg font-bold" data-next-title>${escapeHtml(next.title)}</span>
-      <span class="block text-sm text-neutral-400">${escapeHtml(formatLongDate(next.start))} &middot; ${escapeHtml(formatTimeRange(next.start, next.end))}</span>
-      ${next.location ? `<span class="block text-sm text-neutral-400">${escapeHtml(next.location)}</span>` : ''}
+    <button type="button" class="w-full text-left flex items-center gap-4" data-next-id="${next.id}">
+      ${dateTile(next.start)}
+      <span class="min-w-0 flex-1">
+        ${soon ? `<span class="inline-block mb-1 px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-600 text-white">${escapeHtml(soon)}</span>` : ''}
+        <span class="block text-lg font-bold leading-snug" data-next-title>${escapeHtml(next.title)}</span>
+        <span class="flex items-center gap-1 text-sm text-neutral-400">${icon('clock')}${escapeHtml(formatLongDate(next.start))} &middot; ${escapeHtml(formatTimeRange(next.start, next.end))}</span>
+        ${next.location ? `<span class="flex items-center gap-1 text-sm text-neutral-400">${icon('pin')}${escapeHtml(next.location)}</span>` : ''}
+      </span>
+      ${media?.thumb ? `<img class="hidden md:block w-40 aspect-video object-cover rounded-lg shrink-0" src="${escapeHtml(media.thumb)}" alt="" loading="lazy">` : ''}
     </button>`;
   slot.querySelector('[data-next-id]').addEventListener('click', () => openEvent(next));
 }

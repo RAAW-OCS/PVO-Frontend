@@ -19,6 +19,19 @@
     <!--Keyboard Shortcuts (Alt+Shift+key navigation)-->
     <script>window.baseurl = "{{ site.baseurl }}";</script>
     <script src="{{ site.baseurl }}/assets/js/keyboard-shortcuts.js" defer></script>
+    <!-- Sidebar drop-downs: the OCS lesson-player toggleSprint (_layouts/post.html). A section's
+         button opens or closes #sprint-{i}-lessons; its aria-expanded turns #chevron-{i}.
+         Defined here, before the sidebar is drawn, so a click while the page is still loading works. -->
+    <script>
+        window.toggleSprint = function (sprintId) {
+            var lessons = document.getElementById('sprint-' + sprintId + '-lessons');
+            var toggle = document.querySelector('[aria-controls="sprint-' + sprintId + '-lessons"]');
+            if (!lessons || !toggle) return;
+            var open = lessons.hidden;
+            lessons.hidden = !open;
+            toggle.setAttribute('aria-expanded', String(open));
+        };
+    </script>
 </head>
 
 {%- comment -%}

@@ -3,43 +3,65 @@
   Item keys: id, title, url, icon (SVG path markup, or a name from _data/aesthetihawk_icons.yml),
   and optional show (signed-in, signed-out, staff, ...: the page script shows/hides it).
   Links starting with http(s):// or mailto: are used as they are; http(s) links open in a new tab.
+
+  Each section is a drop-down, built the way the OCS lesson player builds its course sidebar
+  (_layouts/post.html, styled by _sass/open-coding/lesson-player.scss): a .sprint-section holds a
+  .sprint-toggle button (chevron + .sprint-title) and a .lesson-list of .lesson-item links.
+  Same contract as OCS: toggleSprint(i) (in _layouts/aesthetihawk.html) opens and closes
+  #sprint-{i}-lessons and turns #chevron-{i}. As on OCS, the section holding the current page
+  starts open; it is drawn open here rather than clicked open after load, so it doesn't flicker.
+  OCS hides the list with style="display: none"; PVO pages use no inline styles, so it is the
+  hidden attribute, and the button's aria-expanded turns the chevron (Tailwind group-aria-expanded;
+  a plain transform, because the page loads Tailwind 3 and 4 and their rotate-90 classes add up to 180).
+  The sidebar already pads its sides, so .sprint-nav's side padding is dropped (!px-0) to leave the
+  link titles room on one line. The current item keeps the Aesthetihawk indigo bar, which OCS themes
+  leave alone (they flatten .lesson-item backgrounds); .lesson-item sets border: none, so the bar
+  needs its border style back.
 {%- endcomment -%}
 {%- assign menu = include.menu | default: site.data.aesthetihawk_sidebar -%}
-<ul class="flex flex-col py-4 space-y-1">
-  {% for section in menu %}
-    <li class="px-5">
-      <div class="flex flex-row items-center h-8">
-        <div class="text-xs uppercase tracking-wider text-neutral-400">{{ section.section }}</div>
-      </div>
-    </li>
+{%- assign current = page.active_tab | default: "" | strip -%}
+<div class="sprint-nav !px-0">
+  {%- for section in menu %}
+  {%- if section.items.size > 0 %}
+  {%- assign i = forloop.index %}
+  {%- assign open = false %}
+  {%- for item in section.items %}{% assign item_id = item.id | strip %}{% if item_id == current %}{% assign open = true %}{% endif %}{% endfor %}
+  <div class="sprint-section">
+    <button class="sprint-toggle group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" type="button"
+            onclick="toggleSprint('{{ i }}')" aria-expanded="{{ open }}" aria-controls="sprint-{{ i }}-lessons">
+      <svg class="sprint-chevron transition-transform motion-reduce:transition-none group-aria-expanded:[transform:rotate(90deg)]" id="chevron-{{ i }}"
+           fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+           viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <path d="M9 5l7 7-7 7"/>
+      </svg>
+      <span class="sprint-info">
+        <span class="sprint-title block font-semibold">{{ section.section }}</span>
+      </span>
+    </button>
 
-    {% assign current = page.active_tab | default: "" | strip %}
-    {% for item in section.items %}
-      {% assign item_id = item.id | strip %}
+    <ul class="lesson-list p-0 list-none" id="sprint-{{ i }}-lessons"{% unless open %} hidden{% endunless %}>
+      {%- for item in section.items %}
+      {%- assign item_id = item.id | strip -%}
       {%- assign external = false -%}
       {%- if item.url contains "://" or item.url contains "mailto:" -%}{%- assign external = true -%}{%- endif -%}
-      {%- assign icon = site.data.aesthetihawk_icons[item.icon] | default: item.icon -%}
-      <li{% if item.show %} data-show="{{ item.show }}"{% if item.show != 'signed-out' %} hidden{% endif %}{% endif %}>
+      {%- assign icon = site.data.aesthetihawk_icons[item.icon] | default: item.icon %}
+      <li class="m-0"{% if item.show %} data-show="{{ item.show }}"{% if item.show != 'signed-out' %} hidden{% endif %}{% endif %}>
         <a id="sidebar-{{ item_id }}" href="{% if external %}{{ item.url }}{% else %}{{ site.baseurl }}{{ item.url }}{% endif %}"
            {%- if external and item.url contains "://" %} target="_blank" rel="noopener"{% endif %}
            {%- if current == item_id %} aria-current="page"{% endif %}
-           class="nav-item relative flex flex-row items-center h-11 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 pr-6 border-l-4
-           {% if current == item_id %}
-             bg-neutral-700 text-neutral-50 border-indigo-500
-           {% else %}
-             text-neutral-300 border-transparent hover:text-neutral-50 hover:border-indigo-500
-           {% endif %}">
-          <span class="inline-flex justify-center items-center ml-4">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                 xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"
-                 {%- unless item.icon contains "<" %} stroke-width="2" stroke-linecap="round" stroke-linejoin="round"{% endunless %}>
-              {{ icon }}
-            </svg>
-          </span>
-          <span class="ml-2 text-sm tracking-wide truncate">{{ item.title }}</span>
+           class="lesson-item{% if current == item_id %} active{% endif %} border-l-4 [border-left-style:solid] {% if current == item_id %}border-indigo-500{% else %}border-transparent hover:border-indigo-500{% endif %} focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+               xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"
+               {%- unless item.icon contains "<" %} stroke-width="2" stroke-linecap="round" stroke-linejoin="round"{% endunless %}>
+            {{ icon }}
+          </svg>
+          <span class="lesson-title">{{ item.title }}</span>
           {%- if external and item.url contains "://" %}<span class="sr-only"> (opens in a new tab)</span>{% endif %}
         </a>
       </li>
-    {% endfor %}
-  {% endfor %}
-</ul>
+      {%- endfor %}
+    </ul>
+  </div>
+  {%- endif %}
+  {%- endfor %}
+</div>

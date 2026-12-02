@@ -17,6 +17,12 @@ pvo_script: /assets/js/pvo/home.js
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.0/main.min.css">
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.0/main.min.js"></script>
 
+<section class="mb-4 p-4 rounded-lg bg-neutral-800 border border-neutral-700 flex flex-col md:flex-row md:items-center gap-4" aria-labelledby="pvo-next-label">
+  <h2 id="pvo-next-label" class="text-xs font-bold uppercase tracking-wider text-neutral-400 m-0 md:w-40 shrink-0">Next on the calendar</h2>
+  <div class="flex-1" data-next-event aria-live="polite"><p class="m-0">Loading the calendar…</p></div>
+  <a class="medium filledTinted primary inline-flex items-center justify-center shrink-0" href="#calendar">See the full calendar</a>
+</section>
+
 {% include pvo/member-bar.html %}
 
 <section class="grid gap-8 xl:grid-cols-2 items-start mt-8" aria-labelledby="pvo-hero-title">
@@ -52,12 +58,6 @@ pvo_script: /assets/js/pvo/home.js
       {%- endfor %}
     </ul>
   </div>
-</section>
-
-<section class="mt-8 p-4 rounded-lg bg-neutral-800 border border-neutral-700 flex flex-col md:flex-row md:items-center gap-4" aria-labelledby="pvo-next-label">
-  <h2 id="pvo-next-label" class="text-xs font-bold uppercase tracking-wider text-neutral-400 m-0 md:w-40 shrink-0">Next on the calendar</h2>
-  <div class="flex-1" data-next-event aria-live="polite"><p class="m-0">Loading the calendar…</p></div>
-  <a class="medium filledTinted primary inline-flex items-center justify-center shrink-0" href="#calendar">See the full calendar</a>
 </section>
 
 <section id="services" class="mt-12" aria-labelledby="pvo-hub-title">

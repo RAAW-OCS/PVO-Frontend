@@ -267,11 +267,24 @@
    * Reason to change: translation provider changes
    * =================================================================== */
   const TranslationEngine = (() => {
+    /**
+     * This host and every parent domain (pvoteam.opencodingsociety.com, opencodingsociety.com). Google
+     * Translate also writes its cookie on the parent domain, and a cookie left there by an earlier visit
+     * to any site under it is read before this site's own, so it would override the language chosen here.
+     */
+    function _cookieDomains() {
+      const host = window.location.hostname;
+      if (/^[\d.]+$/.test(host) || !host.includes('.')) return [host];
+      const parts = host.split('.');
+      return parts.slice(0, -1).map((_, i) => parts.slice(i).join('.'));
+    }
+
     function _clearCookies() {
-      const domain = window.location.hostname;
       document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-      document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${domain}`;
-      document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${domain}`;
+      _cookieDomains().forEach((domain) => {
+        document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${domain}`;
+        document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${domain}`;
+      });
       document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.localhost';
     }
 
@@ -326,14 +339,28 @@
       else setTimeout(() => _pollForCombo(langCode, attempts + 1), 50);
     }
 
+    // The language Google's widget was started with on this page ('' = not started)
+    let widgetLanguage = '';
+
     function apply(langCode) {
       document.documentElement.setAttribute('data-translate-lang', langCode);
       _clearCookies();
-      if (!langCode) { _remove(); return; }
+      if (!langCode) {
+        if (widgetLanguage) widgetLanguage = 'off'; // still running untranslated: a later choice needs a fresh start
+        _remove();
+        return;
+      }
       const domain = window.location.hostname;
       document.cookie = `googtrans=/en/${langCode}; path=/`;
       document.cookie = `googtrans=/en/${langCode}; path=/; domain=${domain}`;
       document.cookie = `googtrans=/en/${langCode}; path=/; domain=.${domain}`;
+      // Google's widget reads the cookie only when it starts, and its SIMPLE layout has no .goog-te-combo
+      // to switch with. If it already started on this page in another language, reload so it starts again.
+      if (widgetLanguage && widgetLanguage !== langCode && !document.querySelector('.goog-te-combo')) {
+        window.location.reload();
+        return;
+      }
+      widgetLanguage = langCode;
       _ensureWidget();
       _pollForCombo(langCode, 0);
     }

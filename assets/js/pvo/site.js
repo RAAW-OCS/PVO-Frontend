@@ -1,9 +1,12 @@
-// Runs on every PVO page: login state, log out, the accessibility toolbar, and the assistant.
+// Runs on every PVO page: login state, log out, the accessibility toolbar, site search, saved items
+// (favorites), and the assistant.
 // The page layout, sidebar menu and accessibility preferences come from OCS
 // (_layouts/aesthetihawk.html and assets/js/user-preferences.js).
 import { baseurl, canManageEvents, getSession, initials, isAdmin, isGuest, roleLabel, signOut } from './api.js';
 import { initA11y } from './a11y.js';
 import { initChat } from './chat.js';
+import { initFavorites, loadFavorites } from './favorites.js';
+import { initSearch } from './search.js';
 
 /**
  * Show or hide elements by their data-show attribute:
@@ -42,10 +45,11 @@ export function applySession(session, root = document) {
   });
 }
 
-/** Re-check the login with the backend and update the page. */
+/** Re-check the login with the backend and update the page (and the saved list, which depends on it). */
 export async function refreshSession() {
   const session = await getSession({ refresh: true });
   applySession(session);
+  loadFavorites({ refresh: true });
   return session;
 }
 
@@ -58,7 +62,9 @@ function initLogOut() {
     button.textContent = 'Logging out…';
     const result = await signOut();
     if (result.ok) {
-      window.location.assign(`${baseurl}/`);
+      // data-signout-next: where to go afterwards (a page on this site), the homepage otherwise
+      const next = button.dataset.signoutNext;
+      window.location.assign(next && next.startsWith(`${baseurl}/`) && !next.startsWith('//') ? next : `${baseurl}/`);
       return;
     }
     button.disabled = false;
@@ -105,6 +111,8 @@ function initMenus() {
 initLogOut();
 initMenus();
 initA11y();
+initSearch();
+initFavorites();
 initChat();
 getSession().then((session) => applySession(session));
 

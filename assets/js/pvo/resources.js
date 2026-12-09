@@ -13,7 +13,8 @@ function apply() {
   groups.forEach((group) => {
     let groupShown = 0;
     group.querySelectorAll('[data-resource]').forEach((item) => {
-      const text = item.textContent.toLowerCase();
+      // the resource's own words, not its Save button
+      const text = (item.querySelector('[data-resource-text]') || item).textContent.toLowerCase();
       const match = (!category || group.dataset.resourceGroup === category) && words.every((word) => text.includes(word));
       item.hidden = !match;
       if (match) groupShown += 1;

@@ -45,12 +45,20 @@ pvo_script: /assets/js/pvo/resources.js
   <h2 class="text-xl font-bold mb-3" id="resources-{{ slug }}">{{ group.name }}</h2>
   <ul class="grid gap-3 md:grid-cols-2 2xl:grid-cols-3 p-0 m-0 list-none">
     {%- for item in group.items %}
-    <li class="m-0 p-4 rounded-lg bg-neutral-800 border border-neutral-700" data-resource>
-      <a class="font-bold" href="{{ item.url }}"{% if item.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ item.title }}{% if item.url contains '://' %}<span class="sr-only"> (opens in a new tab)</span>{% endif %}</a>
-      <p class="text-sm mt-1 mb-0">{{ item.text }}</p>
-      {%- if item.phone %}
-      <p class="text-sm mt-2 mb-0"><a href="tel:{{ item.phone | remove: '-' }}">{{ item.phone_label }}: {{ item.phone }}</a></p>
-      {%- endif %}
+    {%- assign key = item.title | slugify %}
+    {%- if item.url contains '://' %}{% assign item_link = item.url %}{% else %}{% assign item_link = item.url | relative_url %}{% endif %}
+    {%- comment -%} The li is shown and hidden by the search (hidden attribute), so its flex layout is on the div inside. Search and site search links land on its id. {%- endcomment %}
+    <li class="m-0 p-4 rounded-lg bg-neutral-800 border border-neutral-700 scroll-mt-20 target:ring-2 target:ring-indigo-500" id="resource-{{ key }}" data-resource>
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0" data-resource-text>
+          <a class="font-bold" href="{{ item_link }}"{% if item.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ item.title }}{% if item.url contains '://' %}<span class="sr-only"> (opens in a new tab)</span>{% endif %}</a>
+          <p class="text-sm mt-1 mb-0">{{ item.text }}</p>
+          {%- if item.phone %}
+          <p class="text-sm mt-2 mb-0"><a href="tel:{{ item.phone | remove: '-' }}">{{ item.phone_label }}: {{ item.phone }}</a></p>
+          {%- endif %}
+        </div>
+        {%- include pvo/save-button.html type="resource" key=key title=item.title url=item_link detail=item.text %}
+      </div>
     </li>
     {%- endfor %}
   </ul>

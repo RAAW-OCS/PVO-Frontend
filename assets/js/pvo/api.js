@@ -194,6 +194,18 @@ export function mediaHtml(media, title = '') {
   return `<img class="w-full max-h-[60vh] object-contain rounded-lg mb-4" src="${escapeHtml(media.src)}" alt="">`;
 }
 
+/**
+ * An OCS line icon (_data/aesthetihawk_icons.yml) as SVG markup. The icons are rendered once into
+ * <template data-pvo-icons> by _includes/pvo/icons.html, so the JavaScript reuses the same drawings.
+ */
+export function icon(name, classes = 'w-4 h-4') {
+  const svg = document.querySelector('template[data-pvo-icons]')?.content.querySelector(`[data-icon="${name}"] svg`);
+  if (!svg) return '';
+  const copy = svg.cloneNode(true);
+  copy.setAttribute('class', `${classes} shrink-0`);
+  return copy.outerHTML;
+}
+
 export function escapeHtml(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')

@@ -170,6 +170,7 @@ pvo_menu:
     items:
       - { id: login, title: Member Login, url: /member-login/, icon: login, show: signed-out }
       - { id: profile, title: My Profile, url: /member-profile/, icon: user, show: signed-in }
+      - { id: saved, title: My saved, url: /saved/, icon: bookmark, show: signed-in }
       - { id: admin, title: Admin Tools, url: /admin/, icon: key, show: staff }
 
 pvo_contact:

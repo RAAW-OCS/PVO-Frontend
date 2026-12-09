@@ -1,0 +1,41 @@
+{%- comment -%}
+  Shown when someone who cannot save presses a Save button (assets/js/pvo/favorites.js):
+  logged-out visitors are asked to log in or create an account, guests to create an account, and
+  anyone else is told saving is not available right now. A card panel at the bottom of the screen,
+  like the read-aloud bar, built from OCS buttons and Tailwind arrangement. It sits above the event
+  pop-up (OCS modal, z-index 1000000000), since Save buttons are inside it too.
+  The status region says "Saved ..." / "Removed ..." to screen readers after each save.
+{%- endcomment -%}
+<div class="sr-only" role="status" aria-live="polite" data-fav-announce></div>
+
+<div hidden data-fav-prompt>
+  <section class="fixed bottom-20 sm:bottom-6 inset-x-0 mx-auto z-[1000000001] w-[min(30rem,calc(100vw-1rem))] p-4 rounded-lg bg-neutral-800 border border-neutral-700 shadow-2xl" role="dialog" aria-labelledby="pvo-fav-prompt-signed-out">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div data-fav-variant="signed-out">
+          <h2 class="text-lg font-bold m-0 outline-none" id="pvo-fav-prompt-signed-out" tabindex="-1" data-fav-heading>Log in to save this</h2>
+          <p class="text-sm my-2">Saving events, resources, jobs, and photos needs a free PVO account, so your list is there whenever you log in, on any device.</p>
+          <div class="flex flex-wrap gap-2">
+            <a class="small filledTinted primary inline-flex items-center gap-1" href="{{ '/member-login/' | relative_url }}" data-fav-login>{%- include aesthetihawk/icon.html name="login" class="w-4 h-4" -%}Member Login</a>
+            <a class="small primary inline-flex items-center" href="{{ '/member-login/' | relative_url }}#create">Create an account</a>
+          </div>
+        </div>
+        <div data-fav-variant="guest" hidden>
+          <h2 class="text-lg font-bold m-0 outline-none" id="pvo-fav-prompt-guest" tabindex="-1" data-fav-heading>Create an account to save this</h2>
+          <p class="text-sm my-2">Guest sessions are temporary, so they cannot keep a saved list. A free account keeps what you save whenever you log in.</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="small primary inline-flex items-center gap-1" data-pvo-signout data-signout-next="{{ '/member-login/' | relative_url }}#create">{%- include aesthetihawk/icon.html name="logout" class="w-4 h-4" -%}End guest session</button>
+          </div>
+          <p class="text-xs text-neutral-400 mt-2 mb-0">This takes you to <strong>Create an Account</strong> on the Member Login page.</p>
+        </div>
+        <div data-fav-variant="error" hidden>
+          <h2 class="text-lg font-bold m-0 outline-none" id="pvo-fav-prompt-error" tabindex="-1" data-fav-heading>Not saved</h2>
+          <p class="text-sm my-2 mb-0" data-fav-error-text>Saving is not available right now. Please try again later.</p>
+        </div>
+      </div>
+      <button type="button" class="small secondary inline-flex items-center" aria-label="Close" data-fav-prompt-close>
+        {%- include aesthetihawk/icon.html name="close" class="w-4 h-4" -%}
+      </button>
+    </div>
+  </section>
+</div>

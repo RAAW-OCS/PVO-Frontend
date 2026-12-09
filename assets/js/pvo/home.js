@@ -85,11 +85,25 @@ async function init() {
   }
   const calendar = document.querySelector('[data-pvo-calendar]');
   if (calendar) {
-    initCalendar(calendar, events, { ok });
+    const fullCalendar = initCalendar(calendar, events, { ok });
     if (!ok) {
       setStatus(document.querySelector('[data-calendar-status]'), 'The calendar is temporarily unavailable. Please try again later.', 'info');
     }
+    if (ok) openLinkedEvent(events, fullCalendar);
   }
+}
+
+/** Open one event when the address names it (?event=<id>, from "My saved" or site search). */
+function openLinkedEvent(events, fullCalendar) {
+  const id = new URLSearchParams(window.location.search).get('event');
+  if (!id) return;
+  const match = events.find((event) => String(event.id) === id);
+  if (!match) {
+    setStatus(document.querySelector('[data-calendar-status]'), 'That event is no longer on the calendar.', 'info');
+    return;
+  }
+  fullCalendar?.gotoDate(match.start); // the calendar shows the event's month behind the pop-up
+  openEvent(match);
 }
 
 init();

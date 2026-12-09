@@ -1,0 +1,9 @@
+{%- comment -%}
+  Save button ("My saved" favorites) for an item drawn by Liquid. Same markup as saveButtonHtml() in
+  assets/js/pvo/favorites.js, which also handles the click and shows the saved state.
+  Parameters: type (resource or job), key (lowercase letters, numbers, dashes), title, url, detail,
+  button_size (an OCS button size, default small; not "size", which Liquid reads as the number of parameters).
+{%- endcomment -%}
+<button type="button" class="{{ include.button_size | default: "small" }} secondary inline-flex items-center gap-1 shrink-0" data-fav data-fav-type="{{ include.type }}" data-fav-key="{{ include.key }}" data-fav-title="{{ include.title | escape }}"{% if include.url %} data-fav-url="{{ include.url | escape }}"{% endif %}{% if include.detail %} data-fav-detail="{{ include.detail | strip_html | truncate: 300 | escape }}"{% endif %} title="Save to My saved">
+  {%- include aesthetihawk/icon.html name="bookmark" class="w-4 h-4" -%}<span data-fav-label>Save</span><span class="sr-only"> {{ include.title }}</span>
+</button>

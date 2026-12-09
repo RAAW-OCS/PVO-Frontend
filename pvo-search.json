@@ -1,0 +1,48 @@
+---
+layout: null
+permalink: /pvo-search.json
+search_exclude: true
+sitemap: false
+---
+{%- comment -%}
+  The site search index (assets/js/pvo/search.js). What goes in, and the words added to each page:
+  _data/pvo_search.yml. Every entry: type, title, url, text, group (where it sits), keywords.
+{%- endcomment -%}
+{%- assign extra = site.data.pvo_search -%}
+{%- assign hub = site.data.pvo_resources -%}
+{%- assign board = site.data.pvo_jobs -%}
+{%- assign sep = "" -%}
+{%- capture entries -%}
+{%- for section in site.pvo_menu -%}
+  {%- for item in section.items -%}
+    {%- if item.show == 'staff' %}{% continue %}{% endif -%}
+    {%- assign words = extra.pages[item.id] -%}
+    {%- if item.url contains ':' %}{% assign link = item.url %}{% else %}{% assign link = item.url | relative_url %}{% endif -%}
+    {{ sep }}{"type":"page","id":{{ item.id | jsonify }},"title":{{ item.title | jsonify }},"url":{{ link | jsonify }},"text":{{ words.text | default: "" | jsonify }},"group":{{ section.section | jsonify }},"keywords":{{ words.keywords | default: "" | jsonify }},"icon":{{ item.icon | jsonify }}}
+    {%- assign sep = "," -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- for part in extra.sections -%}
+  {%- if part.url contains ':' %}{% assign link = part.url %}{% else %}{% assign link = part.url | relative_url %}{% endif -%}
+  {{ sep }}{"type":"page","title":{{ part.title | jsonify }},"url":{{ link | jsonify }},"text":{{ part.text | jsonify }},"group":"On this site","keywords":{{ part.keywords | default: "" | jsonify }},"suggest":{{ part.suggest | default: false | jsonify }}}
+  {%- assign sep = "," -%}
+{%- endfor -%}
+{%- for group in hub.categories -%}
+  {%- for item in group.items -%}
+    {%- assign key = item.title | slugify -%}
+    {{ sep }}{"type":"resource","key":{{ key | jsonify }},"title":{{ item.title | jsonify }},"url":{{ '/resources/' | relative_url | append: '#resource-' | append: key | jsonify }},"text":{{ item.text | jsonify }},"group":{{ group.name | jsonify }},"keywords":{{ item.phone_label | default: "" | append: " " | append: item.phone | jsonify }}}
+    {%- assign sep = "," -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- for job in board.listings -%}
+  {%- assign key = job.title | append: " " | append: job.employer | slugify -%}
+  {{ sep }}{"type":"job","key":{{ key | jsonify }},"title":{{ job.title | jsonify }},"url":{{ '/jobs/' | relative_url | append: '#job-' | append: key | jsonify }},"text":{{ job.text | default: "" | jsonify }},"group":{{ job.employer | append: " · " | append: job.location | jsonify }},"keywords":{{ job.type | default: "" | append: " opening hiring" | jsonify }}}
+  {%- assign sep = "," -%}
+{%- endfor -%}
+{%- for program in board.programs -%}
+  {%- assign key = program.title | slugify -%}
+  {{ sep }}{"type":"job","key":{{ key | jsonify }},"title":{{ program.title | jsonify }},"url":{{ '/jobs/' | relative_url | append: '#job-' | append: key | jsonify }},"text":{{ program.text | jsonify }},"group":"Job programs","keywords":"program training career"}
+  {%- assign sep = "," -%}
+{%- endfor -%}
+{%- endcapture -%}
+{"suggestions":{{ extra.suggestions | jsonify }},"entries":[{{ entries | strip }}]}

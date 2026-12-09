@@ -1,0 +1,90 @@
+# Site search: the Search button in the top bar of every PVO page (assets/js/pvo/search.js).
+#
+# What it searches, all built into /pvo-search.json when the site is built (pvo-search.json):
+#   - every page in the sidebar menu (pvo_menu in _config.yml), with the words below added by menu id
+#   - the parts of pages listed under `sections`
+#   - every resource in _data/pvo_resources.yml and every opening and program in _data/pvo_jobs.yml
+# Calendar events, and photos and videos from past events, come live from the backend when someone searches.
+#
+# text      one or two sentences shown under the result
+# keywords  other words people might type for it (they are searched but not shown)
+
+pages:
+  home:
+    text: Upcoming events, recent photos, and what PVO does for local veterans and their families.
+    keywords: start main front welcome poway veterans organization
+  events:
+    text: Workdays, fundraisers, meetings, and get-togethers, as a month, picture cards, or a list.
+    keywords: calendar schedule event events meeting meetings workday fundraiser upcoming dates
+  gallery:
+    text: Photos and videos from past PVO workdays, fundraisers, and get-togethers.
+    keywords: pictures photo photos video videos recap recaps gallery
+  about:
+    text: Local veterans who help veterans and their families with home and vehicle repairs. No paid staff.
+    keywords: who we are mission history about us nonprofit
+  accessibility:
+    text: Text size, colour themes, fonts, read aloud, and translating the site into other languages.
+    keywords: font larger bigger text contrast dark light theme colors voice speak read aloud translate translation language spanish espanol bilingual
+  prescreener:
+    text: Ask PVO for home repairs, vehicle repairs, and other hands-on help. Takes a few minutes.
+    keywords: help apply application request repair repairs roof home house car vehicle assistance eligibility prescreener
+  resources:
+    text: Health care, benefits, housing, work, and family support for veterans, in one place.
+    keywords: resources links help va benefits claims housing health counseling mental crisis
+  jobs:
+    text: Local openings from employers who want to hire veterans, plus job and training programs.
+    keywords: jobs job work employment hiring career careers training openings
+  assistant:
+    text: Ask questions about PVO services, events, volunteering, and donations, any time of day.
+    keywords: chat chatbot ai assistant questions ask help bot
+  contact:
+    text: Email PVO. You can also call (858) 206-8854.
+    keywords: contact email phone call reach talk
+  volunteer:
+    text: Join a PVO volunteer team. Construction, auto, events, outreach, and more.
+    keywords: volunteer volunteering help out sign up join give time teams
+  survey:
+    text: Tell PVO about your service and interests to meet veterans who share them.
+    keywords: survey profile questionnaire interests branch service connect
+  donate:
+    text: Give to PVO. More than 95% of what we raise goes straight to veterans.
+    keywords: donate donation give money gift support fundraising
+  login:
+    text: Log in, create a free account, or continue as a guest.
+    keywords: login log in sign in signin account sign up signup register create password username
+  profile:
+    text: Your account, veteran profile, and volunteer survey.
+    keywords: profile account my settings
+  saved:
+    text: The events, photos, resources, and jobs you saved.
+    keywords: saved favorites favourites bookmarks bookmark list my saved
+
+sections:
+  - title: Veterans Crisis Line
+    url: /resources/#crisis-title
+    text: Call 988 then press 1, text 838255, or chat online. Free and confidential, 24 hours a day.
+    keywords: crisis suicide emergency urgent hotline 988 mental health support
+    suggest: true
+  - title: Call PVO
+    url: tel:+18582068854
+    text: (858) 206-8854
+    keywords: phone call number telephone contact talk
+  - title: Volunteer teams
+    url: /volunteer#roles-title
+    text: Six teams to choose from, matched to your skills, availability, and interest.
+    keywords: teams roles construction auto mechanic events outreach
+  - title: Group and corporate volunteering
+    url: /volunteer#groups-title
+    text: Bring your company, club, or congregation to a PVO workday.
+    keywords: group corporate company team building church club business
+  - title: Volunteer sign-up form
+    url: /volunteer#signup-title
+    text: Sign up to volunteer in a few minutes.
+    keywords: volunteer form signup sign up apply application
+  - title: Reading pages aloud
+    url: /accessibility/#read-aloud-help
+    text: Have any page read to you, or just the part you highlight.
+    keywords: read aloud speech voice listen hear blind screen reader
+
+# Shown before anything is typed
+suggestions: [events, prescreener, resources, volunteer]

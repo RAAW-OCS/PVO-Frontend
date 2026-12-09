@@ -1,0 +1,8 @@
+{%- comment -%}
+  OCS line icons (_data/aesthetihawk_icons.yml) for the PVO page scripts, rendered once per page so the
+  JavaScript reuses the same drawings (icon() in assets/js/pvo/api.js). Included by _layouts/pvo.html.
+{%- endcomment -%}
+{%- assign pvo_icons = "clock,pin,calendar,external,bookmark,search,trash,image,book,briefcase,home,arrow,chat,phone" | split: "," %}
+<template data-pvo-icons>
+  {%- for icon_name in pvo_icons %}{% if site.data.aesthetihawk_icons[icon_name] %}<span data-icon="{{ icon_name }}">{% include aesthetihawk/icon.html name=icon_name %}</span>{% endif %}{% endfor -%}
+</template>

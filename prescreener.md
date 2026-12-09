@@ -702,8 +702,8 @@ function showResult(liveResult = null){
   const stage = document.getElementById('stage');
   stage.innerHTML=`<div class="w-full">
     <div class="p-4 sm:p-6 rounded-lg bg-neutral-800 border border-neutral-700 text-center mb-4">
-      <div class="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl bg-neutral-700 ${isPVO?'yes':'ref'}">${isPVO?'✓':'→'}</div>
-      <div class="text-2xl font-bold mb-2 ${isPVO?'yes':'ref'}">${liveResult ? (isPVO?'PVO Can Help You Directly':'We\'ll Connect You to the Right Support') : (isPVO?'Demo estimate: PVO may help directly':'Demo estimate: partner support may fit best')}</div>
+      <div class="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl bg-neutral-700">${isPVO?'✓':'→'}</div>
+      <div class="text-2xl font-bold mb-2">${liveResult ? (isPVO?'PVO Can Help You Directly':'We\'ll Connect You to the Right Support') : (isPVO?'Demo estimate: PVO may help directly':'Demo estimate: partner support may fit best')}</div>
       <p class="text-sm max-w-md mx-auto">${liveResult ? (isPVO?'Based on your answers, PVO has directly assisted veterans in similar situations. Here\'s what to do next.':'Your need may be best served through a specialized partner — but PVO will personally make that connection for you.') : 'This example estimate runs in your browser until the live PVO service responds. Confirm eligibility directly with PVO.'}</p>
       <div class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold mt-2 bg-neutral-700 ${res.confidence}">${confLabel[res.confidence]}</div>
     </div>

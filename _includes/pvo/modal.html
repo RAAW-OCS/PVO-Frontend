@@ -14,9 +14,4 @@
     <div class="px-4 sm:px-0" data-modal-body></div>
   </div>
 </div>
-
-{%- comment -%} OCS line icons for the event scripts (assets/js/pvo/calendar.js icon()). {%- endcomment -%}
-{%- assign pvo_icons = "clock,pin,calendar,external" | split: "," %}
-<template data-pvo-icons>
-  {%- for icon_name in pvo_icons %}<span data-icon="{{ icon_name }}">{% include aesthetihawk/icon.html name=icon_name %}</span>{% endfor -%}
-</template>
+{%- comment -%} The icons the event scripts draw come from _includes/pvo/icons.html (in the PVO layout). {%- endcomment %}

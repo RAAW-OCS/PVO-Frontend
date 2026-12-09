@@ -41,9 +41,17 @@ export function renderRecaps(list, events, { limit = Infinity } = {}) {
   list.onclick = (clickEvent) => {
     const tile = clickEvent.target.closest('[data-recap-id]');
     const match = tile && recaps.find((item) => String(item.id) === tile.dataset.recapId);
-    if (match) openModal(eventDetailsHtml(match));
+    if (match) openModal(eventDetailsHtml(match, { saveAs: 'photo' }));
   };
   return recaps.length;
+}
+
+/** Open one recap when the address names it (?photo=<event id>, from "My saved" or site search). */
+export function openLinkedRecap(events) {
+  const id = new URLSearchParams(window.location.search).get('photo');
+  const match = id && recapEvents(events).find((event) => String(event.id) === id);
+  if (match) openModal(eventDetailsHtml(match, { saveAs: 'photo' }));
+  return Boolean(match);
 }
 
 async function initGalleryPage() {
@@ -59,6 +67,9 @@ async function initGalleryPage() {
   status.textContent = shown
     ? `${shown} event${shown === 1 ? '' : 's'} with photos or video.`
     : 'No photos or videos yet. Pictures and clips from past events will appear here.';
+  if (new URLSearchParams(window.location.search).has('photo') && !openLinkedRecap(events)) {
+    status.textContent = `That photo or video is no longer posted. ${status.textContent}`;
+  }
 }
 
 initGalleryPage();

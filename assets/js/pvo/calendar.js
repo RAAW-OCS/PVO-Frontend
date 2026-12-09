@@ -2,26 +2,17 @@
 // Three views: Month, Cards (picture cards of what is coming up) and List. Pointing at an event in
 // Month or List shows its details in a hover card; choosing it opens the OCS modal.
 // FullCalendar itself is loaded by index.md from the same CDN version the OCS Calendar page uses.
-import { escapeHtml, formatLongDate, formatTimeRange, mediaHtml, mediaInfo, sameDay } from './api.js';
+import { escapeHtml, formatLongDate, formatTimeRange, icon, mediaHtml, mediaInfo, sameDay } from './api.js';
+import { saveButtonHtml } from './favorites.js';
 import { openModal } from './modal.js';
+
+export { icon };
 
 const monthShort = new Intl.DateTimeFormat(undefined, { month: 'short' });
 const monthLong = new Intl.DateTimeFormat(undefined, { month: 'long' });
 const monthYear = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
 const weekdayShort = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
 const weekdayLong = new Intl.DateTimeFormat(undefined, { weekday: 'long' });
-
-/**
- * An OCS line icon (_data/aesthetihawk_icons.yml) as SVG markup. The icons are rendered once into
- * <template data-pvo-icons> by _includes/pvo/modal.html, so the JavaScript reuses the same drawings.
- */
-export function icon(name, classes = 'w-4 h-4') {
-  const svg = document.querySelector('template[data-pvo-icons]')?.content.querySelector(`[data-icon="${name}"] svg`);
-  if (!svg) return '';
-  const copy = svg.cloneNode(true);
-  copy.setAttribute('class', `${classes} shrink-0`);
-  return copy.outerHTML;
-}
 
 /** "Today", "Tomorrow" or "In 3 days" (within a week), otherwise ''. */
 export function relativeDay(date, now = new Date()) {
@@ -80,8 +71,16 @@ function directionsLink(location) {
 
 // ---- the event modal ---------------------------------------------------------
 
-/** Event details for the OCS modal (also used by the photo gallery). */
-export function eventDetailsHtml(event) {
+/**
+ * Event details for the OCS modal (also used by the photo gallery).
+ * saveAs: what its Save button saves it as, 'event' (calendar) or 'photo' (photos and videos).
+ */
+export function eventDetailsHtml(event, { saveAs = 'event' } = {}) {
+  // OCS .modal-content restyles every button (full width, bold, larger padding), so this one gets the
+  // size and weight of the medium links beside it back
+  const save = saveButtonHtml({ type: saveAs, key: String(event.id), title: event.title }, {
+    size: 'medium', extra: '!w-auto !h-auto !font-normal !text-[15px] !py-[7px] !px-[14px] !gap-2 !border-0',
+  });
   const soon = relativeDay(event.start);
   const ended = (event.end || event.start) < new Date();
   return `
@@ -101,6 +100,7 @@ export function eventDetailsHtml(event) {
     <div class="flex flex-wrap gap-2 mt-6">
       ${ended ? '' : `<a class="medium filledTinted primary inline-flex items-center gap-2" href="${escapeHtml(calendarFileLink(event))}" download="${escapeHtml(fileName(event))}">${icon('calendar')}Add to my calendar</a>`}
       ${event.location ? `<a class="medium primary inline-flex items-center gap-2" href="${escapeHtml(directionsLink(event.location))}" target="_blank" rel="noopener">${icon('pin')}Directions<span class="sr-only"> (opens in a new tab)</span></a>` : ''}
+      ${save}
     </div>`;
 }
 

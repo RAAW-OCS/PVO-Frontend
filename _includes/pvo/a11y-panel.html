@@ -1,8 +1,8 @@
 {%- comment -%}
   Accessibility toolbar: opened from the Accessibility button in the top bar or the round button
   that stays on screen. Built from OCS pieces (card panel, buttons, .form-group, .switch) and
-  Tailwind arrangement. Text size and colour themes are OCS preferences (user-preferences.js);
-  read aloud uses the OCS speech engine. Logic: assets/js/pvo/a11y.js and reader.js.
+  Tailwind arrangement. Language (page translation), text size and colour themes are OCS preferences
+  (user-preferences.js); read aloud uses the OCS speech engine. Logic: assets/js/pvo/a11y.js and reader.js.
 {%- endcomment -%}
 <button type="button" class="primary fixed bottom-4 left-4 min-[769px]:left-[272px] z-30 w-14 h-14 !rounded-full inline-flex items-center justify-center shadow-lg" aria-controls="pvo-a11y" aria-expanded="false" aria-label="Accessibility settings" title="Accessibility settings" data-a11y-open>
   {%- include aesthetihawk/icon.html name="access" class="w-7 h-7" -%}
@@ -16,6 +16,22 @@
       {%- include aesthetihawk/icon.html name="close" class="w-4 h-4" -%}
     </button>
   </div>
+
+  {%- comment -%}
+    Language: the OCS translation preference (Google Translate in user-preferences.js), the same setting as
+    the Accessibility page. a11y.js fills the list from SitePreferences.LANGUAGES, each language in its own
+    words, and keeps Google from translating the list itself (translate="no").
+  {%- endcomment %}
+  <fieldset class="mb-4" data-a11y-language-group>
+    <legend class="font-bold mb-2 inline-flex items-center gap-2">{%- include aesthetihawk/icon.html name="globe" class="w-5 h-5" -%}Language</legend>
+    <div class="form-group mb-0">
+      <label for="pvo-a11y-language">Show this site in</label>
+      <select id="pvo-a11y-language" translate="no" aria-describedby="pvo-a11y-language-note" data-a11y-language>
+        <option value="" lang="en">English (original)</option>
+      </select>
+    </div>
+    <small class="block mt-2" id="pvo-a11y-language-note">Translated automatically by Google, so some words may not be exact. Your choice stays on as you move around the site.</small>
+  </fieldset>
 
   {%- comment -%} The chosen text size and theme are OCS primary buttons with a check mark (not colour alone) {%- endcomment %}
   <fieldset class="mb-4">
@@ -81,14 +97,14 @@
   </fieldset>
 
   <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-neutral-700">
-    <small>Saved on this device. <a class="underline" href="{{ '/accessibility/' | relative_url }}">More options</a> (voices, fonts, translation)</small>
+    <small>Saved on this device. <a class="underline" href="{{ '/accessibility/' | relative_url }}">More options</a> (voices and fonts)</small>
     <button type="button" class="small secondary" data-a11y-reset>Reset all</button>
   </div>
 </section>
 </div>
 
 <div hidden data-reader>
-  <div class="fixed bottom-20 sm:bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 py-2 pl-4 pr-2 rounded-full bg-neutral-800 border border-neutral-700 shadow-lg" role="region" aria-label="Read aloud">
+  <div class="fixed bottom-20 sm:bottom-4 inset-x-0 mx-auto w-fit max-w-[calc(100vw-1rem)] z-50 flex items-center gap-2 py-2 pl-4 pr-2 rounded-full bg-neutral-800 border border-neutral-700 shadow-lg" role="region" aria-label="Read aloud">
     <span class="text-sm font-bold whitespace-nowrap" aria-live="polite" data-reader-status>Reading aloud</span>
     <button type="button" class="small primary" data-reader-pause>Pause</button>
     <button type="button" class="small secondary" data-reader-stop>Stop</button>

@@ -1,0 +1,255 @@
+---
+layout: pvo
+title: Veteran Profile
+permalink: /veterans-directory/profile/
+search_exclude: true
+show_reading_time: false
+active_tab: directory
+hide_title: true
+description: A veteran's profile in the PVO Veterans Directory.
+pvo_script: /assets/js/pvo/veteran-profile.js
+---
+{%- comment -%}
+  One veteran's profile: /veterans-directory/profile/?id=<user id>. Without an id (or with your own)
+  it is your own profile, where you choose whether you are listed, what is shown, and edit your
+  details and hobbies. Data: /api/directory/veterans/<id> and /api/directory/me.
+  OCS card panels, OCS .form-group fields, OCS .switch toggles, OCS buttons and status boxes; Tailwind arrangement.
+  Logic: assets/js/pvo/veteran-profile.js
+{%- endcomment -%}
+{%- assign card = "p-4 sm:p-6 rounded-lg bg-neutral-800 border border-neutral-700" -%}
+<a class="inline-flex items-center gap-1 text-sm mb-4" href="{{ '/veterans-directory/' | relative_url }}" data-vp-back>{%- include aesthetihawk/icon.html name="chevron-left" class="w-4 h-4" -%}Veterans Directory</a>
+<div class="flex justify-between items-center mb-8">
+  <h1 class="text-2xl font-bold !block" data-vp-title>Veteran Profile</h1>
+</div>
+
+<p data-vp-loading>Loading the profile…</p>
+
+{% include pvo/directory-gates.html %}
+
+<div class="{{ card }} max-w-3xl" hidden data-vp-missing>
+  <h2 class="text-xl font-bold m-0">This profile is not in the directory</h2>
+  <p class="my-3" data-vp-missing-text>The veteran may have removed their listing, or the link is incomplete.</p>
+  <a class="medium filledTinted primary inline-flex items-center" href="{{ '/veterans-directory/' | relative_url }}">Back to the directory</a>
+</div>
+
+<div hidden data-vp>
+  {%- comment -%} hidden is on plain wrappers: Tailwind display classes (flex, inline-flex) would override it {%- endcomment %}
+  <div hidden data-vp-own>
+    <div class="{{ card }} mb-6 max-w-6xl flex items-start gap-3">
+      <span class="mt-0.5" aria-hidden="true">{%- include aesthetihawk/icon.html name="user" class="w-6 h-6" -%}</span>
+      <div>
+        <p class="font-bold m-0" data-vp-own-title></p>
+        <p class="text-sm mt-1 mb-0" data-vp-own-text></p>
+      </div>
+    </div>
+  </div>
+  <div class="mb-6 max-w-6xl" role="status" aria-live="polite" tabindex="-1" data-vp-saved></div>
+
+  <div data-vp-view>
+  <div class="grid gap-6 xl:grid-cols-[22rem_1fr] items-start max-w-6xl">
+    <div class="grid gap-6">
+      <section class="{{ card }}" aria-labelledby="vp-personal-title">
+        <h2 class="text-xl font-bold m-0" id="vp-personal-title">Personal Information</h2>
+        <div class="flex items-center gap-4 mt-4">
+          <span data-vp-photo></span>
+          <div class="min-w-0">
+            <p class="text-xs uppercase tracking-wider text-neutral-400 m-0">Full name</p>
+            <p class="text-lg font-bold m-0 break-words" data-vp-fullname></p>
+          </div>
+        </div>
+        <h3 class="text-base font-bold mt-5 mb-1">Biography</h3>
+        <div class="whitespace-pre-line break-words" data-vp-bio></div>
+      </section>
+
+      <section class="{{ card }}" aria-labelledby="vp-actions-title">
+        <h2 class="text-xl font-bold m-0" id="vp-actions-title">Profile Actions</h2>
+        <p class="text-sm my-3" data-vp-actions-text></p>
+        <div class="flex flex-col gap-2">
+          <div hidden data-vp-compare-wrap><a class="medium filledTinted primary flex w-full items-center justify-center gap-2" data-vp-compare>{%- include aesthetihawk/icon.html name="users" class="w-4 h-4" -%}Compare Profiles</a></div>
+          <div hidden data-vp-edit-wrap><button class="medium primary flex w-full items-center justify-center gap-2" type="button" data-vp-edit-open>{%- include aesthetihawk/icon.html name="pencil" class="w-4 h-4" -%}Edit profile</button></div>
+          <a class="medium primary inline-flex items-center justify-center" href="{{ '/veterans-directory/' | relative_url }}">Back to the directory</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid gap-6">
+      <section class="{{ card }}" aria-labelledby="vp-service-title">
+        <h2 class="text-xl font-bold m-0" id="vp-service-title">Military Service</h2>
+        <dl class="grid sm:grid-cols-[13rem_1fr] gap-x-4 gap-y-1 sm:gap-y-3 mt-4 mb-0">
+          <dt class="text-neutral-400">Military branch</dt><dd class="m-0 mb-2 sm:mb-0" data-vp-branch></dd>
+          <dt class="text-neutral-400">Rank</dt><dd class="m-0 mb-2 sm:mb-0" data-vp-rank></dd>
+          <dt class="text-neutral-400">Service start</dt><dd class="m-0 mb-2 sm:mb-0" data-vp-start></dd>
+          <dt class="text-neutral-400">Service end</dt><dd class="m-0 mb-2 sm:mb-0" data-vp-end></dd>
+          <dt class="text-neutral-400">Locations served</dt><dd class="m-0 mb-2 sm:mb-0" data-vp-locations></dd>
+          <dt class="text-neutral-400">Military era/conflicts</dt><dd class="m-0" data-vp-eras></dd>
+        </dl>
+      </section>
+
+      <section class="{{ card }} scroll-mt-20" id="hobbies" aria-labelledby="vp-hobbies-title">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl font-bold m-0" id="vp-hobbies-title">Hobbies &amp; Interests</h2>
+          <span hidden data-hobby-edit-wrap><button class="small secondary inline-flex items-center gap-2" type="button" data-hobby-edit>{%- include aesthetihawk/icon.html name="pencil" class="w-4 h-4" -%}Edit hobbies</button></span>
+        </div>
+        <div class="mt-4" data-hobby-view></div>
+
+        <div class="mt-4" hidden data-hobby-editor>
+          <p class="text-sm mt-0 mb-3">This section is optional. Add as many hobbies and interests as you like (up to 20), edit or remove any of them, then save.</p>
+          <ul class="flex flex-wrap gap-2 p-0 m-0 list-none" aria-label="Your hobbies and interests" data-hobby-chips></ul>
+          <p class="text-sm text-neutral-400 m-0" data-hobby-none>No hobbies added yet.</p>
+          <div class="form-group mt-4 mb-2">
+            <label for="hobby-input" data-hobby-label>Add a hobby or interest</label>
+            <div class="flex gap-2 items-center">
+              <input class="min-w-0 flex-1" id="hobby-input" type="text" maxlength="40" autocomplete="off" aria-describedby="hobby-hint">
+              <button class="medium primary shrink-0" type="button" data-hobby-add>Add</button>
+              <span class="shrink-0" hidden data-hobby-edit-cancel-wrap><button class="medium secondary" type="button" data-hobby-edit-cancel>Cancel edit</button></span>
+            </div>
+            <small class="block mt-1" id="hobby-hint">Press Enter to add it. Each one can be up to 40 characters.</small>
+          </div>
+          <div data-hobby-ideas-wrap>
+            <p class="text-sm font-bold mt-3 mb-2" id="hobby-ideas-title">Ideas</p>
+            <ul class="flex flex-wrap gap-2 p-0 m-0 list-none" aria-labelledby="hobby-ideas-title" data-hobby-ideas></ul>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-5">
+            <button class="medium primary" type="button" data-hobby-save>Save hobbies</button>
+            <button class="medium secondary" type="button" data-hobby-cancel>Cancel</button>
+          </div>
+        </div>
+        <div class="mt-3" role="status" aria-live="polite" data-hobby-status></div>
+      </section>
+    </div>
+  </div>
+  </div>
+
+  <div hidden data-vp-form-wrap>
+  <form class="grid gap-6 max-w-4xl" novalidate aria-labelledby="vp-form-title" data-vp-form>
+    <div>
+      <h2 class="text-xl font-bold m-0" id="vp-form-title">Edit your directory profile</h2>
+      <p class="mt-2 mb-0">Every detail is optional. Nothing changes until you press <strong>Save profile</strong>. Your hobbies are edited in their own section of your profile.</p>
+    </div>
+
+    <section class="{{ card }}" aria-labelledby="vp-form-privacy">
+      <h3 class="text-lg font-bold m-0" id="vp-form-privacy">Who can see your profile</h3>
+      <label class="switch mt-4">
+        <span class="toggle">
+          <input type="checkbox" name="listed">
+          <span class="slider green"></span>
+        </span>
+        <span class="label-text">List me in the Veterans Directory</span>
+      </label>
+      <p class="text-sm mt-3 mb-3">When this is on, signed-in PVO members can find you in the directory, open your profile, and compare it with theirs. Your name, branch, rank, and era are shown. Choose what else to share:</p>
+      <div class="grid gap-3 sm:grid-cols-2">
+        {%- assign shown = "photo|My profile picture,bio|My biography,dates|My service dates,locations|The places I served,hobbies|My hobbies and interests" | split: "," %}
+        {%- for item in shown %}
+        {%- assign parts = item | split: "|" %}
+        <label class="switch">
+          <span class="toggle">
+            <input type="checkbox" name="show" value="{{ parts[0] }}">
+            <span class="slider"></span>
+          </span>
+          <span class="label-text">{{ parts[1] }}</span>
+        </label>
+        {%- endfor %}
+      </div>
+    </section>
+
+    <section class="{{ card }}" aria-labelledby="vp-form-personal">
+      <h3 class="text-lg font-bold m-0" id="vp-form-personal">Personal information</h3>
+      <div class="grid gap-x-4 sm:grid-cols-2 mt-4">
+        <div class="form-group">
+          <label for="vp-first">First name</label>
+          <input id="vp-first" name="first_name" type="text" maxlength="60" autocomplete="given-name">
+        </div>
+        <div class="form-group">
+          <label for="vp-last">Last name</label>
+          <input id="vp-last" name="last_name" type="text" maxlength="60" autocomplete="family-name">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="vp-photo">Profile picture</label>
+        <div class="flex flex-wrap items-center gap-4">
+          <span data-vp-photo-preview></span>
+          <div class="min-w-0 flex-1">
+            <input class="max-w-full" id="vp-photo" type="file" accept="image/jpeg,image/png,image/gif,image/webp" aria-describedby="vp-photo-hint">
+            <small class="block mt-1" id="vp-photo-hint">A JPEG, PNG, GIF, or WebP picture. Large photos are made smaller before they are uploaded. It is also your account picture.</small>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="vp-bio">Biography</label>
+        <textarea class="smallInput w-full" id="vp-bio" name="bio" maxlength="1000" aria-describedby="vp-bio-hint vp-bio-count"></textarea>
+        <small class="block mt-1" id="vp-bio-hint">A few words about your service and your life now. This is also the "About me" answer on My Profile.</small>
+        <small class="block" id="vp-bio-count" data-vp-bio-count>0 / 1000</small>
+      </div>
+    </section>
+
+    <section class="{{ card }}" aria-labelledby="vp-form-service">
+      <h3 class="text-lg font-bold m-0" id="vp-form-service">Military service</h3>
+      <div class="grid gap-x-4 sm:grid-cols-2 mt-4">
+        <div class="form-group">
+          <label for="vp-branch">Military branch</label>
+          <select id="vp-branch" name="branch">
+            <option value="">Choose one</option>
+            {%- for branch in site.data.pvo_branches %}
+            <option value="{{ branch.name }}">{{ branch.name }}</option>
+            {%- endfor %}
+            <option value="Did not serve">Did not serve / not applicable</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="vp-rank">Rank</label>
+          <input id="vp-rank" name="rank" type="text" maxlength="60" list="vp-rank-list" autocomplete="off" aria-describedby="vp-rank-hint">
+          <datalist id="vp-rank-list" data-vp-rank-list></datalist>
+          <small class="block mt-1" id="vp-rank-hint">The rank you held, for example Sergeant or Petty Officer Second Class.</small>
+        </div>
+        <div class="form-group">
+          <label for="vp-start">Service start date</label>
+          <input id="vp-start" name="service_start" type="date" min="1900-01-01">
+        </div>
+        <div class="form-group">
+          <label for="vp-end">Service end date</label>
+          <input id="vp-end" name="service_end" type="date" min="1900-01-01" aria-describedby="vp-end-hint">
+          <small class="block mt-1" id="vp-end-hint">Leave this empty if you are still serving.</small>
+        </div>
+      </div>
+
+      <fieldset class="border border-neutral-700 rounded-lg p-4 mb-4">
+        <legend class="px-2 font-bold">Locations served</legend>
+        <p class="text-sm mt-0 mb-3">Countries, states, military bases, and deployment locations. The first one is shown on your directory card.</p>
+        <ul class="p-0 m-0 list-none grid gap-3" data-location-rows></ul>
+        <button class="medium secondary inline-flex items-center gap-2 mt-3" type="button" data-location-add>{%- include aesthetihawk/icon.html name="plus" class="w-4 h-4" -%}Add a location</button>
+      </fieldset>
+
+      <fieldset class="border border-neutral-700 rounded-lg p-4 m-0">
+        <legend class="px-2 font-bold">Military era/conflicts</legend>
+        <p class="text-sm mt-0 mb-3" hidden data-vp-eras-hint>We checked the era you chose in your profile survey. Change it if it is not right.</p>
+        {% include pvo/switch-list.html name="eras" options="World War II|Korean War|Vietnam War|Gulf War|Iraq War|Afghanistan War|Peacetime service" %}
+      </fieldset>
+    </section>
+
+    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+      <button class="large primary" type="submit">Save profile</button>
+      <button class="large secondary" type="button" data-vp-form-cancel>Cancel</button>
+      <div class="flex-1" role="status" aria-live="polite" data-vp-form-status></div>
+    </div>
+  </form>
+  </div>
+</div>
+
+<template data-location-template>
+  <li class="m-0 grid gap-2 sm:grid-cols-[15rem_1fr_auto] sm:items-start" data-location-row>
+    <div class="form-group m-0">
+      <label data-location-kind-label>Type of place</label>
+      <select data-location-kind>
+        <option value="country">Country</option>
+        <option value="state">State</option>
+        <option value="base">Military base</option>
+        <option value="deployment">Deployment location</option>
+      </select>
+    </div>
+    <div class="form-group m-0">
+      <label data-location-name-label>Name of place</label>
+      <input type="text" maxlength="80" autocomplete="off" data-location-name>
+    </div>
+    <button class="medium secondary inline-flex items-center justify-center gap-2 sm:self-end" type="button" data-location-remove>{%- include aesthetihawk/icon.html name="trash" class="w-4 h-4" -%}<span>Remove</span></button>
+  </li>
+</template>

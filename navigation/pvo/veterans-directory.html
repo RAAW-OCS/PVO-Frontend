@@ -1,0 +1,120 @@
+---
+layout: pvo
+title: Veterans Directory
+permalink: /veterans-directory/
+search_exclude: true
+show_reading_time: false
+active_tab: directory
+description: Find other veterans in the PVO community by name, branch, where and when they served, rank, and era.
+pvo_script: /assets/js/pvo/directory.js
+---
+{%- comment -%}
+  Veterans Directory: search registered veterans by name and five filters. Results come from the
+  backend (/api/directory/veterans); only members who chose to be listed appear.
+  OCS card panels, OCS .form-group fields, OCS buttons and status boxes; Tailwind arrangement.
+  Logic: assets/js/pvo/directory.js
+{%- endcomment -%}
+<p class="max-w-3xl mb-6">Find other veterans in the PVO community. Search by name, or narrow the list by branch, where they served, when they served, rank, and era. Only members who choose to be listed appear here, and each of them decides what their profile shows.</p>
+
+<p data-dir-loading>Loading the directory…</p>
+
+{% include pvo/directory-gates.html %}
+
+<div hidden data-dir-error>
+  <p class="overall-status partial max-w-3xl" data-dir-error-text>The directory could not be loaded right now. Please try again in a moment.</p>
+</div>
+
+<div hidden data-directory>
+  <div class="p-4 rounded-lg bg-neutral-800 border border-neutral-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 max-w-5xl">
+    <div class="flex items-start gap-3">
+      <span class="mt-0.5" aria-hidden="true">{%- include aesthetihawk/icon.html name="user" class="w-6 h-6" -%}</span>
+      <div>
+        <p class="font-bold m-0" data-dir-me-title>Your directory profile</p>
+        <p class="text-sm mt-1 mb-0" data-dir-me-text></p>
+      </div>
+    </div>
+    <a class="medium filledTinted primary inline-flex items-center justify-center shrink-0" href="{{ '/veterans-directory/profile/' | relative_url }}" data-dir-me-link>My directory profile</a>
+  </div>
+
+  <form class="max-w-5xl" role="search" aria-label="Veterans Directory" novalidate data-dir-form>
+    <div class="form-group">
+      <label for="dir-search">Search by name</label>
+      <input id="dir-search" name="q" type="search" maxlength="120" autocomplete="off" spellcheck="false" placeholder="First name, last name, or full name" aria-describedby="dir-search-hint" aria-controls="dir-results">
+      <small class="block mt-1" id="dir-search-hint">Matching veterans appear below as you type.</small>
+    </div>
+
+    <fieldset class="border border-neutral-700 rounded-lg p-4 mb-4">
+      <legend class="px-2 font-bold">Filters</legend>
+      <div class="grid gap-x-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div class="form-group">
+          <label for="dir-branch">Military branch</label>
+          <select id="dir-branch" name="branch">
+            <option value="">Any branch</option>
+            {%- for branch in site.data.pvo_branches %}
+            <option value="{{ branch.name }}">{{ branch.name }}</option>
+            {%- endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="dir-location">Location served</label>
+          <select id="dir-location" name="location" aria-describedby="dir-location-hint">
+            <option value="">Anywhere</option>
+          </select>
+          <small class="block mt-1" id="dir-location-hint">Countries, states, military bases, and deployment locations veterans have listed.</small>
+        </div>
+        <fieldset class="m-0 p-0 border-0 min-w-0 mb-4" aria-describedby="dir-years-hint">
+          <legend class="block mb-1 p-0 font-bold">Years served</legend>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="form-group m-0">
+              <label class="sr-only" for="dir-from">Served from (year)</label>
+              <input id="dir-from" name="from_year" type="number" inputmode="numeric" min="1900" step="1" placeholder="From">
+            </div>
+            <div class="form-group m-0">
+              <label class="sr-only" for="dir-to">Served until (year)</label>
+              <input id="dir-to" name="to_year" type="number" inputmode="numeric" min="1900" step="1" placeholder="To">
+            </div>
+          </div>
+          <small class="block mt-1" id="dir-years-hint">Veterans who served at any time in these years, for example 1990 to 2003.</small>
+        </fieldset>
+        <div class="form-group">
+          <label for="dir-rank">Military rank</label>
+          <select id="dir-rank" name="rank">
+            <option value="">Any rank</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="dir-era">Military era</label>
+          <select id="dir-era" name="era">
+            <option value="">Any era</option>
+            {%- assign eras = "World War II|Korean War|Vietnam War|Gulf War|Iraq War|Afghanistan War|Peacetime service" | split: "|" %}
+            {%- for era in eras %}
+            <option value="{{ era }}">{{ era }}</option>
+            {%- endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button class="medium secondary" type="button" data-dir-clear>Clear Filters</button>
+        <span class="text-sm text-neutral-400" data-dir-active></span>
+      </div>
+    </fieldset>
+  </form>
+
+  <div class="max-w-5xl" role="status" aria-live="polite">
+    <p class="font-bold mt-2 mb-4" data-dir-count></p>
+    <p class="overall-status partial" hidden data-dir-problem></p>
+  </div>
+
+  <ul class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3 p-0 m-0 list-none" id="dir-results" aria-label="Matching veterans" data-dir-results></ul>
+
+  <div class="max-w-3xl" hidden data-dir-empty>
+    <div class="p-4 sm:p-6 rounded-lg bg-neutral-800 border border-neutral-700">
+      <h2 class="text-xl font-bold m-0">No veterans match</h2>
+      <p class="my-3" data-dir-empty-text>No listed veterans match your search and filters. Try fewer filters, or check the spelling of the name.</p>
+      <div class="flex flex-wrap gap-2">
+        <button class="medium primary" type="button" data-dir-clear>Clear Filters</button>
+        <span data-dir-clear-search-wrap><button class="medium secondary" type="button" data-dir-clear-search>Clear the name search</button></span>
+      </div>
+    </div>
+  </div>
+</div>

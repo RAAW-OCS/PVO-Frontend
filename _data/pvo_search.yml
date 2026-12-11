@@ -58,6 +58,9 @@ pages:
   saved:
     text: The events, photos, resources, and jobs you saved.
     keywords: saved favorites favourites bookmarks bookmark list my saved
+  directory:
+    text: Find other veterans by name, branch, where and when they served, rank, and era, and compare profiles.
+    keywords: veterans directory find search members people veteran profile profiles compare branch rank era hobbies connect
 
 sections:
   - title: Veterans Crisis Line

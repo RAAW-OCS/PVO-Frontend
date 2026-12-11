@@ -39,6 +39,7 @@ pvo_script: /assets/js/pvo/profile.js
       <a href="#volunteer-survey">Volunteer survey</a>
     </nav>
     <div class="mt-4 flex flex-col gap-2">
+      <span data-show="member" hidden><a class="medium primary inline-flex items-center justify-center w-full" href="{{ '/veterans-directory/profile/' | relative_url }}">My directory profile</a></span>
       <span data-show="staff" hidden><a class="medium primary inline-flex items-center justify-center w-full" href="{{ '/admin/' | relative_url }}">Admin Tools</a></span>
       <button class="medium secondary w-full" type="button" data-pvo-signout>Log out</button>
     </div>
@@ -50,7 +51,7 @@ pvo_script: /assets/js/pvo/profile.js
         <h2 class="text-xl font-bold m-0" id="survey-title">Your veteran profile</h2>
         <small data-saved="profile"></small>
       </div>
-      <p class="my-3">Tell us a little about yourself. PVO uses your profile to introduce you to veterans who share your interests and to plan meetups you will enjoy. Every question is optional, and your answers are never shown publicly.</p>
+      <p class="my-3">Tell us a little about yourself. PVO uses your profile to introduce you to veterans who share your interests and to plan meetups you will enjoy. Every question is optional, and your answers are never shown publicly. If you list yourself in the <a href="{{ '/veterans-directory/' | relative_url }}">Veterans Directory</a>, other members can see your branch and your "About me", unless you keep it private there.</p>
 
       <form id="survey-form" data-survey-form="profile" novalidate>
         <fieldset class="border border-neutral-700 rounded-lg p-4 mb-4">

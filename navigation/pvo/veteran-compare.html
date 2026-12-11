@@ -1,0 +1,59 @@
+---
+layout: pvo
+title: Compare Profiles
+permalink: /veterans-directory/compare/
+search_exclude: true
+show_reading_time: false
+active_tab: directory
+description: Your veteran profile and another veteran's, side by side, with what you have in common.
+pvo_script: /assets/js/pvo/veteran-compare.js
+---
+{%- comment -%}
+  Your profile next to another veteran's: /veterans-directory/compare/?id=<user id>.
+  Data: /api/directory/compare/<id>. Shared details are highlighted; nothing is ranked or scored.
+  OCS table styles (themed by user-preferences.scss), OCS card panels, buttons, and status boxes;
+  Tailwind arrangement. Site styles make tables display: block below 800px, so the table keeps !table.
+  Logic: assets/js/pvo/veteran-compare.js
+{%- endcomment -%}
+<p data-cmp-loading>Loading the comparison…</p>
+
+{% include pvo/directory-gates.html %}
+
+<div class="p-4 sm:p-6 rounded-lg bg-neutral-800 border border-neutral-700 max-w-3xl" hidden data-cmp-missing>
+  <h2 class="text-xl font-bold m-0" data-cmp-missing-title>This profile is not in the directory</h2>
+  <p class="my-3" data-cmp-missing-text>The veteran may have removed their listing, or the link is incomplete. Open a veteran's profile from the directory and press Compare Profiles.</p>
+  <a class="medium filledTinted primary inline-flex items-center" href="{{ '/veterans-directory/' | relative_url }}">Back to the directory</a>
+</div>
+
+<div hidden data-cmp>
+  <p class="max-w-3xl mt-0 mb-4" data-cmp-intro></p>
+  <p class="max-w-3xl mt-0 mb-6 text-sm">Shared details are outlined and marked <strong>In common</strong>. This page shows what you have in common and where your service differed. It never ranks anyone or suggests one veteran's service counts more than another's.</p>
+  <div class="max-w-5xl mb-6" hidden data-cmp-incomplete>
+    <p class="overall-status partial m-0">Some details are missing from your profile or theirs, so not everything can be compared. <a href="{{ '/veterans-directory/profile/' | relative_url }}#edit">Add details to your directory profile</a>.</p>
+  </div>
+
+  <div class="max-w-5xl rounded-lg border border-neutral-700 overflow-hidden">
+    <table class="!table w-full !m-0 border-collapse table-fixed text-sm sm:text-base">
+      <caption class="sr-only" data-cmp-caption>Your profile compared with another veteran's profile</caption>
+      <colgroup>
+        <col class="w-[30%] sm:w-[24%]">
+        <col>
+        <col>
+      </colgroup>
+      <thead>
+        <tr>
+          <th class="text-left align-top p-2 sm:p-3 text-neutral-50" scope="col">Category</th>
+          <th class="text-left align-top p-2 sm:p-3 text-neutral-50" scope="col" data-cmp-me-head>You</th>
+          <th class="text-left align-top p-2 sm:p-3 text-neutral-50" scope="col" data-cmp-them-head>Selected veteran</th>
+        </tr>
+      </thead>
+      <tbody data-cmp-rows></tbody>
+    </table>
+  </div>
+
+  <div class="flex flex-wrap gap-2 mt-6">
+    <a class="medium filledTinted primary inline-flex items-center" href="{{ '/veterans-directory/' | relative_url }}" data-cmp-profile>Back to their profile</a>
+    <a class="medium primary inline-flex items-center" href="{{ '/veterans-directory/' | relative_url }}">Back to the directory</a>
+    <a class="medium primary inline-flex items-center" href="{{ '/veterans-directory/profile/' | relative_url }}">My directory profile</a>
+  </div>
+</div>

@@ -1,0 +1,28 @@
+{%- comment -%}
+  Messages for the Veterans Directory pages when someone cannot use them yet: logged out, a guest
+  session, or the backend cannot be reached. assets/js/pvo/veterans.js (checkAccess) shows one and
+  points the log in links back at the page. OCS card panel, OCS buttons, OCS status box; Tailwind arrangement.
+{%- endcomment -%}
+{%- assign here = '/veterans-directory/' | relative_url -%}
+<div hidden data-dir-gate="signed-out">
+  <div class="p-4 sm:p-6 rounded-lg bg-neutral-800 border border-neutral-700 max-w-3xl">
+    <h2 class="text-xl font-bold m-0">Log in to use the Veterans Directory</h2>
+    <p class="my-3">The directory is for PVO members, so veterans' profiles are never shown to the public. Log in, or create a free account. It only takes a minute.</p>
+    <div class="flex flex-wrap gap-2">
+      <a class="medium filledTinted primary inline-flex items-center" href="{{ '/member-login/' | relative_url }}?next={{ here | url_encode }}" data-dir-login>Member Login</a>
+      <a class="medium primary inline-flex items-center" href="{{ '/member-login/' | relative_url }}?next={{ here | url_encode }}#create" data-dir-login="create">Create an account</a>
+    </div>
+  </div>
+</div>
+
+<div hidden data-dir-gate="guest">
+  <div class="p-4 sm:p-6 rounded-lg bg-neutral-800 border border-neutral-700 max-w-3xl">
+    <h2 class="text-xl font-bold m-0">Create an account to use the Veterans Directory</h2>
+    <p class="my-3">You are using a temporary guest session. To keep veterans' profiles private, the directory needs a free PVO account. End the guest session, then create your account.</p>
+    <button type="button" class="medium primary" data-pvo-signout data-signout-next="{{ '/member-login/' | relative_url }}?next={{ here | url_encode }}#create">End guest session and create an account</button>
+  </div>
+</div>
+
+<div hidden data-dir-gate="offline">
+  <p class="overall-status partial max-w-3xl">We could not reach the PVO server, so the directory cannot be loaded right now. Please try again in a moment.</p>
+</div>

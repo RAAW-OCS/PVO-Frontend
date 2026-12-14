@@ -30,7 +30,9 @@ sitemap: false
 {%- for group in hub.categories -%}
   {%- for item in group.items -%}
     {%- assign key = item.title | slugify -%}
-    {{ sep }}{"type":"resource","key":{{ key | jsonify }},"title":{{ item.title | jsonify }},"url":{{ '/resources/' | relative_url | append: '#resource-' | append: key | jsonify }},"text":{{ item.text | jsonify }},"group":{{ group.name | jsonify }},"keywords":{{ item.phone_label | default: "" | append: " " | append: item.phone | jsonify }}}
+    {%- comment -%} a resource on another website opens its page on this site (/resources/details/) {%- endcomment -%}
+    {%- if item.url contains '://' %}{% assign link = '/resources/details/' | relative_url | append: '?id=' | append: key %}{% else %}{% assign link = '/resources/' | relative_url | append: '#resource-' | append: key %}{% endif -%}
+    {{ sep }}{"type":"resource","key":{{ key | jsonify }},"title":{{ item.title | jsonify }},"url":{{ link | jsonify }},"text":{{ item.text | jsonify }},"group":{{ group.name | jsonify }},"keywords":{{ item.phone_label | default: "" | append: " " | append: item.phone | jsonify }}}
     {%- assign sep = "," -%}
   {%- endfor -%}
 {%- endfor -%}

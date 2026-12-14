@@ -1,0 +1,98 @@
+---
+layout: pvo
+title: Resource Details
+permalink: /resources/details/
+search_exclude: true
+show_reading_time: false
+active_tab: resources
+hide_title: true
+chatbot: true
+description: One Resource Hub resource on the PVO website, with who can get it, how to apply, and how to reach them.
+pvo_script: /assets/js/pvo/resource-details.js
+---
+{%- comment -%}
+  One Resource Hub resource: /resources/details/?id=<key> (key = the card's title, slugified).
+  The card's own text from _data/pvo_resources.yml is drawn first (below, as JSON), then the facts the
+  backend gathered from the official pages are added: GET /api/resources/<key> (PVO-Backend
+  scraper.py + api/resource_api.py). Every fact is shown with its source and the date PVO read it.
+  OCS card panels, OCS buttons and status boxes; Tailwind arrangement. Logic: assets/js/pvo/resource-details.js
+{%- endcomment -%}
+{%- assign card = "p-4 sm:p-6 rounded-lg bg-neutral-800 border border-neutral-700" -%}
+{%- assign hub = site.data.pvo_resources -%}
+<a class="inline-flex items-center gap-1 text-sm mb-4" href="{{ '/resources/' | relative_url }}" data-rd-back>{%- include aesthetihawk/icon.html name="chevron-left" class="w-4 h-4" -%}Resource Hub</a>
+<p class="text-xs font-bold uppercase tracking-wider text-neutral-400 m-0" data-rd-category></p>
+<div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+  <h1 class="text-2xl font-bold !block m-0" data-rd-title>Resource Details</h1>
+  <div data-rd-save></div>
+</div>
+
+<p data-rd-loading>Loading the resource…</p>
+
+<div class="{{ card }} max-w-3xl" hidden data-rd-missing>
+  <h2 class="text-xl font-bold m-0">We could not find that resource</h2>
+  <p class="my-3">The link may be incomplete, or the resource may have moved. Every resource is listed in the Resource Hub.</p>
+  <a class="medium filledTinted primary inline-flex items-center" href="{{ '/resources/' | relative_url }}">Back to the Resource Hub</a>
+</div>
+
+<div hidden data-rd>
+  <p class="max-w-3xl mt-0 mb-6 text-lg" data-rd-lead></p>
+  <div class="max-w-6xl mb-6" role="status" aria-live="polite" data-rd-notice></div>
+
+  <div class="grid gap-6 xl:grid-cols-[1fr_22rem] items-start max-w-6xl">
+    <div class="grid gap-6">
+      <section class="{{ card }}" aria-labelledby="rd-overview-title" hidden data-rd-overview>
+        <h2 class="text-xl font-bold m-0" id="rd-overview-title">Overview</h2>
+        <p class="mt-3 mb-0" data-rd-summary></p>
+      </section>
+      <section class="{{ card }}" aria-labelledby="rd-eligibility-title" hidden data-rd-eligibility>
+        <h2 class="text-xl font-bold m-0" id="rd-eligibility-title">Who can get it</h2>
+        <ul class="list-disc pl-5 mt-3 mb-0 space-y-2" data-rd-eligibility-list></ul>
+      </section>
+      <section class="{{ card }}" aria-labelledby="rd-apply-title" hidden data-rd-apply>
+        <h2 class="text-xl font-bold m-0" id="rd-apply-title">How to apply</h2>
+        <ul class="list-disc pl-5 mt-3 mb-0 space-y-2" data-rd-apply-list></ul>
+      </section>
+    </div>
+
+    <div class="grid gap-6">
+      <section class="{{ card }}" aria-labelledby="rd-contact-title" hidden data-rd-contact>
+        <h2 class="text-xl font-bold m-0" id="rd-contact-title">Contact</h2>
+        <dl class="mt-3 mb-0">
+          <div hidden data-rd-phone-wrap>
+            <dt class="text-neutral-400 text-sm">Phone</dt>
+            <dd class="m-0 mb-4" data-rd-phone></dd>
+          </div>
+          <div hidden data-rd-address-wrap>
+            <dt class="text-neutral-400 text-sm">Address</dt>
+            <dd class="m-0 mb-4" data-rd-address></dd>
+          </div>
+          <div hidden data-rd-hours-wrap>
+            <dt class="text-neutral-400 text-sm">Hours</dt>
+            <dd class="m-0" data-rd-hours></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="{{ card }}" aria-labelledby="rd-source-title">
+        <h2 class="text-xl font-bold m-0" id="rd-source-title">Where this comes from</h2>
+        <div class="text-sm mt-3 mb-4" data-rd-source-text></div>
+        <dl class="text-sm m-0" data-rd-dates></dl>
+        <a class="medium primary inline-flex items-center gap-2 mt-4" target="_blank" rel="noopener" data-rd-official>Visit the official site<span class="sr-only"> (opens in a new tab)</span></a>
+      </section>
+    </div>
+  </div>
+</div>
+
+{% include pvo/resource-help.html %}
+
+{%- comment -%} The Resource Hub's own entries, so the page works even when the server cannot be reached. {%- endcomment %}
+<script type="application/json" data-rd-hub>
+[{%- assign sep = "" -%}
+{%- for group in hub.categories -%}
+  {%- for item in group.items -%}
+    {%- if item.url contains '://' %}{% assign link = item.url %}{% else %}{% assign link = item.url | relative_url %}{% endif -%}
+    {{ sep }}{"key":{{ item.title | slugify | jsonify }},"title":{{ item.title | jsonify }},"category":{{ group.name | jsonify }},"url":{{ link | jsonify }},"external":{% if item.url contains '://' %}true{% else %}false{% endif %},"text":{{ item.text | jsonify }},"phone":{{ item.phone | default: "" | jsonify }},"phone_label":{{ item.phone_label | default: "" | jsonify }}}
+    {%- assign sep = "," -%}
+  {%- endfor -%}
+{%- endfor -%}]
+</script>

@@ -1,5 +1,6 @@
-// Admin tools: post, edit, and delete calendar events (picture, text, time) and manage roles.
-// Administrators get both tabs. Event organizers get the Events tab only.
+// Admin tools: post, edit, and delete calendar events (picture, text, time), manage roles, and update
+// the Resource Hub's details (read from each resource's official site by the backend's scraper).
+// Administrators get every tab. Event organizers get the Events tab only.
 import {
   ASSIGNABLE_ROLES, apiFetch, canManageEvents, escapeHtml, formatShortDate, formatTimeRange,
   getSession, isAdmin, mediaInfo, loadEvents, loginUrl, messageFrom, roleLabel,
@@ -30,6 +31,9 @@ const els = {
   people: document.querySelector('[data-people]'),
   peopleStatus: document.getElementById('people-status'),
   showGuests: document.querySelector('[data-show-guests]'),
+  resources: document.querySelector('[data-resources]'),
+  resourcesStatus: document.getElementById('resources-status'),
+  resourcesSyncAll: document.querySelector('[data-resources-sync-all]'),
 };
 
 const state = {
@@ -63,6 +67,7 @@ function initTabs() {
     });
     if (focus) tab.focus();
     if (tab.id === 'tab-people') loadPeople();
+    if (tab.id === 'tab-resources') loadResources();
   };
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => select(tab));
@@ -409,6 +414,85 @@ function initPeople() {
   });
 }
 
+// ---- resource hub details -------------------------------------------------------------
+// The backend reads each resource's official pages (POST /api/resources/sync). One resource per
+// request: each site gets a polite pause, so reading all of them at once would outlast the live
+// server's 30 second limit.
+
+const SYNC_TIMEOUT_MS = 45000;
+const longDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+let resourceList = [];
+let syncing = false;
+
+function resourceStatus(resource) {
+  if (resource.last_error) {
+    const kept = resource.gathered ? ' The details from the last good read are still shown.' : '';
+    return `Last update failed: ${escapeHtml(resource.last_error.replace(/\.$/, ''))}.${kept}`;
+  }
+  return resource.gathered ? 'Up to date' : '<span class="text-neutral-300">Not read yet</span>';
+}
+
+function drawResources() {
+  els.resources.innerHTML = resourceList.map((resource) => `
+    <tr>
+      <td class="py-2 pr-4" data-label="Resource"><a href="${escapeHtml(`${document.querySelector('[data-admin]').dataset.detailsUrl}?id=${encodeURIComponent(resource.key)}`)}">${escapeHtml(resource.title)}</a></td>
+      <td class="py-2 pr-4" data-label="Last read">${resource.last_updated ? escapeHtml(longDate.format(new Date(resource.last_updated))) : '<span class="text-neutral-300">Never</span>'}</td>
+      <td class="py-2 pr-4" data-label="Status" data-resource-status="${escapeHtml(resource.key)}">${resourceStatus(resource)}</td>
+      <td class="py-2" data-label="Update"><button class="small secondary" type="button" data-resource-sync="${escapeHtml(resource.key)}"${syncing ? ' disabled' : ''}>Update<span class="sr-only"> ${escapeHtml(resource.title)}</span></button></td>
+    </tr>`).join('');
+}
+
+async function loadResources() {
+  const result = await apiFetch('/api/resources');
+  if (!result.ok || !Array.isArray(result.data)) {
+    setStatus(els.resourcesStatus, messageFrom(result, 'The list of resources could not be loaded.'));
+    return;
+  }
+  resourceList = result.data;
+  drawResources();
+}
+
+/** Read one resource again. Resolves to the backend's answer ({ new_saved_count, failed, resources }) or null. */
+async function syncResource(key) {
+  const cell = els.resources.querySelector(`[data-resource-status="${CSS.escape(key)}"]`);
+  if (cell) cell.textContent = 'Reading the official site…';
+  const result = await apiFetch('/api/resources/sync', { method: 'POST', body: { key }, timeout: SYNC_TIMEOUT_MS });
+  const fresh = result.ok ? result.data?.resources?.[0] : null;
+  if (fresh) resourceList = resourceList.map((resource) => (resource.key === key ? fresh : resource));
+  else if (cell) cell.textContent = messageFrom(result, 'The update did not finish.');
+  return result.ok ? result.data : null;
+}
+
+async function runSync(keys) {
+  syncing = true;
+  els.resourcesSyncAll.disabled = true;
+  drawResources();
+  let done = 0;
+  let failed = 0;
+  for (const key of keys) {
+    setStatus(els.resourcesStatus, `Reading ${done + 1} of ${keys.length}…`, 'info');
+    const answer = await syncResource(key);
+    if (!answer || answer.failed?.length) failed += 1;
+    done += 1;
+  }
+  syncing = false;
+  els.resourcesSyncAll.disabled = false;
+  drawResources();
+  const updated = done - failed;
+  const summary = `Updated ${updated} of ${done} resource${done === 1 ? '' : 's'}.`;
+  setStatus(els.resourcesStatus, failed ? `${summary} ${failed} could not be read; see the Status column.` : summary, failed ? 'error' : 'success');
+}
+
+function initResources() {
+  els.resourcesSyncAll.addEventListener('click', () => {
+    if (!syncing && resourceList.length) runSync(resourceList.map((resource) => resource.key));
+  });
+  els.resources.addEventListener('click', (clickEvent) => {
+    const button = clickEvent.target.closest('[data-resource-sync]');
+    if (button && !syncing) runSync([button.dataset.resourceSync]);
+  });
+}
+
 // ---- start -------------------------------------------------------------------------
 
 async function init() {
@@ -441,10 +525,12 @@ async function init() {
   if (isAdmin(session)) {
     initTabs();
     initPeople();
+    initResources();
   } else {
     // event organizers: events only, so there are no tabs to switch between
     document.querySelector('[data-admin-tabs]').remove();
     document.getElementById('panel-people').remove();
+    document.getElementById('panel-resources').remove();
     const events = document.getElementById('panel-events');
     events.removeAttribute('role');
     events.removeAttribute('aria-labelledby');

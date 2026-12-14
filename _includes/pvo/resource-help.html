@@ -1,0 +1,9 @@
+{%- comment -%} "Need hands-on help?" panel at the end of the Resource Hub and each resource's page. OCS card panel and buttons; Tailwind arrangement. {%- endcomment -%}
+<section class="mt-10 p-4 sm:p-6 rounded-lg bg-neutral-800 border border-neutral-700" aria-labelledby="resource-cta-title">
+  <h2 class="text-xl font-bold m-0" id="resource-cta-title">Need hands-on help?</h2>
+  <p class="my-3">PVO volunteers help veterans and their families in Poway, Ramona, and nearby with home repairs, vehicle repairs, and more.</p>
+  <div class="flex flex-wrap gap-2">
+    <a class="medium filledTinted primary inline-flex items-center" href="{{ '/prescreener' | relative_url }}">Request assistance</a>
+    <a class="medium primary inline-flex items-center" href="{{ site.pvo_contact.phone_link }}">Call PVO at {{ site.pvo_contact.phone }}</a>
+  </div>
+</section>

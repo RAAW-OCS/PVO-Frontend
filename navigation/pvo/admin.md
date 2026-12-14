@@ -8,7 +8,7 @@ active_tab: admin
 pvo_script: /assets/js/pvo/admin.js
 ---
 {%- comment -%} OCS card panels, OCS .form-group fields, OCS buttons as tabs, OCS status boxes; Tailwind arrangement. {%- endcomment -%}
-<p class="max-w-3xl mb-6">Post events to the public calendar. Administrators can also give members their roles.</p>
+<p class="max-w-3xl mb-6">Post events to the public calendar. Administrators can also give members their roles and update the Resource Hub's details.</p>
 
 <p data-admin-loading>Checking your account…</p>
 
@@ -21,10 +21,11 @@ pvo_script: /assets/js/pvo/admin.js
   </div>
 </div>
 
-<div data-admin hidden>
+<div data-admin data-details-url="{{ '/resources/details/' | relative_url }}" hidden>
   <div class="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Admin sections" data-admin-tabs>
     <button class="medium primary" type="button" role="tab" id="tab-events" aria-controls="panel-events" aria-selected="true" data-admin-tab>Events</button>
     <button class="medium secondary" type="button" role="tab" id="tab-people" aria-controls="panel-people" aria-selected="false" tabindex="-1" data-admin-tab>People &amp; Roles</button>
+    <button class="medium secondary" type="button" role="tab" id="tab-resources" aria-controls="panel-resources" aria-selected="false" tabindex="-1" data-admin-tab>Resource Hub</button>
   </div>
 
   <div role="tabpanel" id="panel-events" aria-labelledby="tab-events">
@@ -128,6 +129,26 @@ pvo_script: /assets/js/pvo/admin.js
             <tr class="border-b border-neutral-700 text-neutral-100"><th scope="col" class="py-2 pr-4 text-neutral-100">Name</th><th scope="col" class="py-2 pr-4 text-neutral-100">Username</th><th scope="col" class="py-2 pr-4 text-neutral-100">Email</th><th scope="col" class="py-2 text-neutral-100">Role</th></tr>
           </thead>
           <tbody class="divide-y divide-neutral-700" data-people></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div role="tabpanel" id="panel-resources" aria-labelledby="tab-resources" hidden>
+    <section class="p-4 sm:p-6 rounded-lg bg-neutral-800 border border-neutral-700" aria-labelledby="resources-admin-title">
+      <h2 class="text-xl font-bold m-0" id="resources-admin-title">Resource Hub details</h2>
+      <p class="my-3 max-w-3xl">Each resource on the Resource Hub has its own page on this site, with who can get it, how to apply, and how to reach them. PVO reads those details from the resource's official website, then shows them with a link to the source and the date they were read. Update them when a program changes.</p>
+      <small class="block max-w-3xl">PVO reads only public pages that the site allows robots to read, and pauses between requests so it never overloads a site. Updating every resource takes about a minute.</small>
+      <div class="flex flex-wrap items-center gap-3 mt-4">
+        <button class="medium primary" type="button" data-resources-sync-all>Update all resources</button>
+      </div>
+      <div class="mt-3" role="status" aria-live="polite" id="resources-status"></div>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-neutral-700 text-neutral-100"><th scope="col" class="py-2 pr-4 text-neutral-100">Resource</th><th scope="col" class="py-2 pr-4 text-neutral-100">Last read</th><th scope="col" class="py-2 pr-4 text-neutral-100">Status</th><th scope="col" class="py-2 text-neutral-100"><span class="sr-only">Update</span></th></tr>
+          </thead>
+          <tbody class="divide-y divide-neutral-700" data-resources></tbody>
         </table>
       </div>
     </section>

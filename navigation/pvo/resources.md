@@ -8,7 +8,12 @@ active_tab: resources
 chatbot: true
 pvo_script: /assets/js/pvo/resources.js
 ---
-{%- comment -%} OCS card panels, OCS buttons (filters use primary/secondary for pressed/not), OCS .form-group search; Tailwind arrangement. Content: _data/pvo_resources.yml {%- endcomment -%}
+{%- comment -%}
+  OCS card panels, OCS buttons (filters use primary/secondary for pressed/not), OCS .form-group search; Tailwind arrangement.
+  Content: _data/pvo_resources.yml. A resource on another website opens its page on this site,
+  /resources/details/?id=<key> (navigation/pvo/resource-details.html), which shows the facts the
+  backend gathers from the official pages (PVO-Backend scraper.py), so veterans stay on PVO.
+{%- endcomment -%}
 {%- assign hub = site.data.pvo_resources -%}
 <p class="max-w-3xl mb-6">Trusted places to turn for health care, benefits, housing, work, and family support. PVO is not affiliated with these organizations, but our volunteers are glad to help you get started.</p>
 
@@ -46,12 +51,12 @@ pvo_script: /assets/js/pvo/resources.js
   <ul class="grid gap-3 md:grid-cols-2 2xl:grid-cols-3 p-0 m-0 list-none">
     {%- for item in group.items %}
     {%- assign key = item.title | slugify %}
-    {%- if item.url contains '://' %}{% assign item_link = item.url %}{% else %}{% assign item_link = item.url | relative_url %}{% endif %}
+    {%- if item.url contains '://' %}{% assign item_link = '/resources/details/' | relative_url | append: '?id=' | append: key %}{% else %}{% assign item_link = item.url | relative_url %}{% endif %}
     {%- comment -%} The li is shown and hidden by the search (hidden attribute), so its flex layout is on the div inside. Search and site search links land on its id. {%- endcomment %}
     <li class="m-0 p-4 rounded-lg bg-neutral-800 border border-neutral-700 scroll-mt-20 target:ring-2 target:ring-indigo-500" id="resource-{{ key }}" data-resource>
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0" data-resource-text>
-          <a class="font-bold" href="{{ item_link }}"{% if item.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ item.title }}{% if item.url contains '://' %}<span class="sr-only"> (opens in a new tab)</span>{% endif %}</a>
+          <a class="font-bold" href="{{ item_link }}">{{ item.title }}</a>
           <p class="text-sm mt-1 mb-0">{{ item.text }}</p>
           {%- if item.phone %}
           <p class="text-sm mt-2 mb-0"><a href="tel:{{ item.phone | remove: '-' }}">{{ item.phone_label }}: {{ item.phone }}</a></p>
@@ -67,11 +72,4 @@ pvo_script: /assets/js/pvo/resources.js
 
 <p class="mt-6" data-resource-empty hidden>No resources match that search. Try a different word, or <a href="{{ '/pvo-chatbot/' | relative_url }}" data-chat-open>ask the assistant</a>.</p>
 
-<section class="mt-10 p-4 sm:p-6 rounded-lg bg-neutral-800 border border-neutral-700" aria-labelledby="resource-cta-title">
-  <h2 class="text-xl font-bold m-0" id="resource-cta-title">Need hands-on help?</h2>
-  <p class="my-3">PVO volunteers help veterans and their families in Poway, Ramona, and nearby with home repairs, vehicle repairs, and more.</p>
-  <div class="flex flex-wrap gap-2">
-    <a class="medium filledTinted primary inline-flex items-center" href="{{ '/prescreener' | relative_url }}">Request assistance</a>
-    <a class="medium primary inline-flex items-center" href="{{ site.pvo_contact.phone_link }}">Call PVO at {{ site.pvo_contact.phone }}</a>
-  </div>
-</section>
+{% include pvo/resource-help.html %}
